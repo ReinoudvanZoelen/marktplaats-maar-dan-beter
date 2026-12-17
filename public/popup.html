@@ -64,6 +64,17 @@
     </section>
 
     <section>
+      <h2>Eerder gezien</h2>
+      <label><input type="checkbox" data-setting="markNewListings" /> "Nieuw" bij advertenties die je nog niet zag</label>
+      <label><input type="checkbox" data-setting="showPriceDrops" /> Prijsverlagingen tonen ("was € …")</label>
+      <label><input type="checkbox" data-setting="dimSeenListings" /> Eerder geziene advertenties vervagen</label>
+      <p class="muted">
+        <span id="history-size"></span>
+        <button type="button" id="clear-history" class="link">Wissen</button>
+      </p>
+    </section>
+
+    <section>
       <h2>Woorden blokkeren</h2>
       <p class="muted">Eén per regel; zoekt in titel en beschrijving.</p>
       <textarea id="keywords" rows="4" spellcheck="false"></textarea>

@@ -81,3 +81,13 @@ textarea {
   min-width: 0;
   font: inherit;
 }
+
+button.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #0063d1;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -1,3 +1,4 @@
+import { clearHistory, historySize } from './history';
 import type { Stats, StatsRequest } from './messages';
 import { loadSettings, saveSettings, type Settings } from './settings';
 
@@ -67,6 +68,19 @@ function renderSellers() {
   );
 }
 
+async function showHistory() {
+  const size = await historySize();
+  document.getElementById('history-size')!.textContent =
+    size ? `${size} advertenties onthouden (90 dagen).` : 'Nog niets onthouden.';
+}
+
+function bindClearHistory() {
+  document.getElementById('clear-history')!.addEventListener('click', async () => {
+    await clearHistory();
+    document.getElementById('history-size')!.textContent = 'Gewist. Herlaad open Marktplaats-tabbladen.';
+  });
+}
+
 async function showStats() {
   const el = document.getElementById('stats')!;
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -79,7 +93,13 @@ async function showStats() {
     const details = Object.entries(stats.reasons)
       .map(([reason, count]) => `${count}× ${reason}`)
       .join(', ');
-    el.textContent = `${stats.hidden} van ${stats.total} resultaten verborgen${details ? `: ${details}` : ''}.`;
+    const extra = [
+      stats.newCount ? `${stats.newCount} nieuw` : '',
+      stats.priceDrops ? `${stats.priceDrops} in prijs verlaagd` : '',
+    ].filter(Boolean);
+    el.textContent =
+      `${stats.hidden} van ${stats.total} resultaten verborgen${details ? `: ${details}` : ''}.` +
+      (extra.length ? ` ${extra.join(', ')}.` : '');
   } catch {
     el.textContent = 'Herlaad de pagina om het filter te activeren.';
   }
@@ -91,5 +111,6 @@ void (async () => {
   bindPriceKinds();
   bindKeywords();
   renderSellers();
-  await showStats();
+  bindClearHistory();
+  await Promise.all([showStats(), showHistory()]);
 })();

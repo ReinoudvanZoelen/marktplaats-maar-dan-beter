@@ -10,4 +10,8 @@ export interface Stats {
   total: number;
   hidden: number;
   reasons: Record<string, number>;
+  /** Shown listings first seen during this visit. */
+  newCount?: number;
+  /** Shown listings whose price recently went down. */
+  priceDrops?: number;
 }

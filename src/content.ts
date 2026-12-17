@@ -3,6 +3,7 @@ import { type CategoryEntry, loadCategoryIndex } from './category-index';
 import { isSearchInput, renderCategorySuggestions } from './category-suggestions';
 import { categoryCss, labelCategoryMenus } from './categories';
 import { removeExpand, renderExpand } from './details-panel';
+import { ListingHistory, type Sighting } from './history';
 import { ListingDetailsStore } from './listing-details';
 import {
   extractListingData,
@@ -31,6 +32,8 @@ const listingDetails = new ListingDetailsStore(() => scheduleProcess());
 const expanded = new Set<string>();
 /** The summary's "show hidden listings" button. */
 let showingAll = false;
+/** Listings seen before and their prices, for "Nieuw" and price drops. */
+const history = new ListingHistory();
 /** All categories, loaded the first time the search box gets focus. */
 let categoryIndex: CategoryEntry[] | undefined;
 /** The site's last search API request, reused by auto-skip to look ahead. */
@@ -47,6 +50,7 @@ function applyRootClasses() {
   root.toggle('mpf-hide-header-links', on && settings.hideHeaderLinks);
   root.toggle('mpf-hide-footer', on && settings.hideFooter);
   root.toggle('mpf-city-routes', on && settings.cityRoutes);
+  root.toggle('mpf-dim-seen', on && settings.dimSeenListings);
   root.toggle('mpf-group-categories', on && settings.groupCategories);
   root.toggle('mpf-compact', on && settings.compactLayout);
   root.toggle('mpf-style-collapse', settings.hiddenStyle === 'collapse');
@@ -57,7 +61,7 @@ function applyRootClasses() {
 function process() {
   if (settings.enabled && settings.groupCategories) labelCategoryMenus(document);
   renderCategorySuggestions(categoryIndex, settings.enabled && settings.categorySuggestions);
-  const next: Stats = { total: 0, hidden: 0, reasons: {} };
+  const next: Stats = { total: 0, hidden: 0, reasons: {}, newCount: 0, priceDrops: 0 };
   const itemIds: string[] = [];
   let shown = 0;
   for (const li of document.querySelectorAll<HTMLElement>(LISTING_SELECTOR)) {
@@ -77,7 +81,13 @@ function process() {
     if (reason) li.dataset.mpfReason = reason;
     else delete li.dataset.mpfReason;
 
+    const sighting = settings.enabled && history.ready && listing.itemId ? history.see(listing.itemId, listing.priceCents) : undefined;
+    const shownNow = reason === null || isRevealed;
+    if (shownNow && sighting?.isNew && settings.markNewListings) next.newCount!++;
+    if (shownNow && sighting?.was !== undefined && settings.showPriceDrops) next.priceDrops!++;
+
     if (settings.enabled) decorate(li, listing, reason !== null && !isRevealed);
+    markHistory(li, settings.enabled ? sighting : undefined, listing.priceCents);
     if (listing.itemId) itemIds.push(listing.itemId);
     if (reason === null || isRevealed) shown++;
   }
@@ -125,6 +135,39 @@ function decorate(li: Element, listing: Listing, hidden: boolean) {
     renderExpand(li, isExpanded, isExpanded ? listingDetails.get(listing.url) : undefined);
   } else {
     removeExpand(li);
+  }
+}
+
+const euro = (cents: number) =>
+  new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', minimumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
+
+const PRICE_ELEMENTS = 'h5[class*="hz-Listing-price"], article .hz-Title--title5';
+
+/** "Nieuw" and "was € 450" next to the price; faded when seen on an earlier visit. */
+function markHistory(li: HTMLElement, sighting: Sighting | undefined, price: number | undefined) {
+  const isNew = !!sighting?.isNew && settings.markNewListings;
+  const was = settings.showPriceDrops ? sighting?.was : undefined;
+  // A price drop is worth a look, so it is not faded like other listings seen before.
+  li.classList.toggle('mpf-seen', !!sighting && !sighting.isNew && was === undefined);
+
+  const key = `${isNew}:${was ?? ''}`;
+  for (const priceEl of li.querySelectorAll(PRICE_ELEMENTS)) {
+    let badges = priceEl.nextElementSibling as HTMLElement | null;
+    if (!badges?.classList.contains('mpf-badges')) {
+      if (!isNew && was === undefined) continue;
+      badges = Object.assign(document.createElement('span'), { className: 'mpf-badges' });
+      priceEl.after(badges);
+    }
+    if (badges.dataset.key === key) continue;
+    badges.dataset.key = key;
+    const parts: HTMLElement[] = [];
+    if (isNew) parts.push(Object.assign(document.createElement('span'), { className: 'mpf-badge mpf-badge-new', textContent: 'Nieuw' }));
+    if (was !== undefined) {
+      const drop = Object.assign(document.createElement('span'), { className: 'mpf-badge mpf-badge-drop', textContent: `↓ was ${euro(was)}` });
+      if (price !== undefined) drop.title = `${euro(was - price)} goedkoper dan toen je deze advertentie eerder zag`;
+      parts.push(drop);
+    }
+    badges.replaceChildren(...parts);
   }
 }
 
@@ -311,6 +354,8 @@ function start() {
   // Our own edits (classes, buttons) also trigger this; process() is idempotent and cheap.
   new MutationObserver(scheduleProcess).observe(document.body, { childList: true, subtree: true });
 }
+
+void history.load().then(scheduleProcess);
 
 void loadSettings().then((loaded) => {
   settings = loaded;

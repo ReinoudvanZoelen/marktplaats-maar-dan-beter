@@ -29,6 +29,12 @@ export interface Settings {
   expandableListings: boolean;
   /** PRICE_KINDS keys (listings.ts) to hide, e.g. "Bieden" or "Zie omschrijving". */
   hiddenPriceKinds: string[];
+  /** "Nieuw" on listings first seen during this visit. */
+  markNewListings: boolean;
+  /** Fade listings seen on an earlier visit. */
+  dimSeenListings: boolean;
+  /** "was € 450" on listings whose price went down since we saw them. */
+  showPriceDrops: boolean;
   /** Matching categories above the search suggestions. */
   categorySuggestions: boolean;
   /** Show the category menus in groups (Vervoer, Wonen en tuin, ...). */
@@ -62,6 +68,9 @@ export const DEFAULT_SETTINGS: Settings = {
   hiddenPriceKinds: [],
   groupCategories: true,
   categorySuggestions: true,
+  markNewListings: true,
+  dimSeenListings: false,
+  showPriceDrops: true,
   cityRoutes: true,
   routeOrigin: '',
   skipEmptyPages: true,

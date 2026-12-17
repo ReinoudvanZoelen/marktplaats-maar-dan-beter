@@ -12,6 +12,8 @@ export interface ListingData {
   place?: string;
   /** Path of the listing page, "/v/...". */
   url?: string;
+  /** Asking price in cents: a fixed price or "Bieden vanaf". */
+  priceCents?: number;
 }
 
 /**
@@ -40,6 +42,20 @@ const placeOf = (obj: Record<string, unknown>): string | undefined => {
   return typeof location.countryName === 'string' ? `${location.cityName}, ${location.countryName}` : location.cityName;
 };
 
+const priceCentsOf = (obj: Record<string, unknown>): number | undefined => {
+  const info = obj.priceInfo as { priceType?: string; priceCents?: number } | undefined;
+  const hasPrice = info?.priceType === 'FIXED' || info?.priceType === 'MIN_BID';
+  return hasPrice && typeof info.priceCents === 'number' && info.priceCents > 0 ? info.priceCents : undefined;
+};
+
+/** "€ 1.100,00" or "Bieden vanaf € 95" in cents, for listings missing from the page data. */
+export function priceCentsFromText(text: string): number | undefined {
+  const match = /\u20ac\s*([\d.]+)(?:,(\d{2}|-))?/.exec(text);
+  if (!match) return undefined;
+  const cents = Number(match[1].replace(/\./g, '')) * 100 + (match[2] && match[2] !== '-' ? Number(match[2]) : 0);
+  return cents > 0 ? cents : undefined;
+}
+
 const listingUrlOf = (obj: Record<string, unknown>): string | undefined =>
   typeof obj.vipUrl === 'string' && obj.vipUrl.startsWith('/v/') ? obj.vipUrl : undefined;
 
@@ -58,6 +74,7 @@ export interface Listing {
   priceKind?: string;
   place?: string;
   url?: string;
+  priceCents?: number;
 }
 
 /** A search result in list view, or a card in photo view ("#view:gallery-view"). */
@@ -91,6 +108,7 @@ export function extractListingData(json: unknown, into = new Map<string, Listing
         priceKind: priceKindOf(obj),
         place: placeOf(obj),
         url: listingUrlOf(obj),
+        priceCents: priceCentsOf(obj),
       });
     }
     stack.push(...Object.values(obj));
@@ -116,6 +134,7 @@ export function listingFromJson(obj: Record<string, unknown>): Listing {
     priceKind: priceKindOf(obj),
     place: placeOf(obj),
     url: listingUrlOf(obj),
+    priceCents: priceCentsOf(obj),
   };
 }
 
@@ -157,6 +176,7 @@ export function readListing(li: Element, data: Map<string, ListingData>): Listin
     priceKind: known?.priceKind ?? priceKindFromText(text(li, PRICE)),
     place: known ? known.place : text(li, LOCATION) || undefined,
     url: href.startsWith('/v/') ? href : known?.url,
+    priceCents: known ? known.priceCents : priceCentsFromText(text(li, PRICE)),
   };
 }
 

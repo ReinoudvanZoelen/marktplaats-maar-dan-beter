@@ -47,6 +47,11 @@ export function renderSummary(state: SummaryState) {
     ? `${stats.hidden} van ${stats.total} advertenties verborgen`
     : `Niets verborgen op deze pagina (${stats.total} advertenties)`;
   const parts: Node[] = [title, total];
+  const history = [
+    stats.newCount ? `${stats.newCount} nieuw sinds je vorige bezoek` : '',
+    stats.priceDrops ? `${stats.priceDrops} in prijs verlaagd` : '',
+  ].filter(Boolean);
+  if (history.length) parts.push(Object.assign(document.createElement('div'), { className: 'mpf-summary-history', textContent: history.join(' · ') }));
 
   const reasons = Object.entries(stats.reasons).sort((a, b) => b[1] - a[1]);
   if (reasons.length) {

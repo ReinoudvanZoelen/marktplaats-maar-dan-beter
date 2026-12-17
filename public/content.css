@@ -334,3 +334,51 @@ article > .mpf-expand {
   font-size: 12px;
   color: #6b6b6b;
 }
+
+/* Seen before: "Nieuw" and price drops -------------------------------------------- */
+
+.mpf-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  margin: 2px 0;
+}
+
+article .mpf-badges {
+  justify-content: flex-start;
+}
+
+.mpf-badge {
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.mpf-badge-new {
+  background: #e3f4e8;
+  color: #1d7a3a;
+}
+
+.mpf-badge-drop {
+  background: #fff1d6;
+  color: #9a5b00;
+}
+
+.mpf-dim-seen li.mpf-seen:not(.mpf-hidden) {
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+
+.mpf-dim-seen li.mpf-seen:not(.mpf-hidden):hover {
+  opacity: 1;
+}
+
+.mpf-summary-history {
+  margin-top: 2px;
+  color: #1d7a3a;
+  font-weight: 600;
+}

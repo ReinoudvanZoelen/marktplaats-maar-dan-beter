@@ -74,7 +74,7 @@ export function loadCategoryIndex(): Promise<CategoryEntry[]> {
 }
 
 const normalize = (text: string) =>
-  text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 /**
  * Categories whose name matches the query, best first: the name starts with it, then a
