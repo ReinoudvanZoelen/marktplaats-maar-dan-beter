@@ -19,6 +19,8 @@ export interface Settings {
   /** "Ook van deze adverteerder" strips under a listing. */
   hideOtherSellerBlocks: boolean;
   hideBanners: boolean;
+  /** Go to the next page automatically when every result on a page is hidden. */
+  skipEmptyPages: boolean;
   compactLayout: boolean;
   /** Years active, rating and number of reviews next to the seller name. */
   showSellerInfo: boolean;
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hideWebsiteSellers: false,
   hideOtherSellerBlocks: true,
   hideBanners: true,
+  skipEmptyPages: true,
   compactLayout: false,
   showSellerInfo: true,
   hiddenStyle: 'collapse',

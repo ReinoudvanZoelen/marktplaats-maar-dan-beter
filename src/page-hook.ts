@@ -16,7 +16,7 @@ window.fetch = async function (...args: Parameters<typeof fetch>) {
       response
         .clone()
         .json()
-        .then((json) => window.postMessage({ type: LISTINGS_MESSAGE, json }, location.origin))
+        .then((json) => window.postMessage({ type: LISTINGS_MESSAGE, url, json }, location.origin))
         .catch(() => {});
     }
   } catch {

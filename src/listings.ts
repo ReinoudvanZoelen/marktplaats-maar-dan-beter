@@ -57,7 +57,24 @@ export function extractListingData(json: unknown, into = new Map<string, Listing
   return into;
 }
 
-// The site uses CSS modules (ListingTitle_hz-Listing-title-new__nbyD0), so match on the stable part.
+const PRIORITY_LABELS: Record<string, string> = { TOPADVERTENTIE: 'Topadvertentie', DAGTOPPER: 'Dagtopper' };
+
+/** Builds a Listing straight from a search API result, for pages that are not rendered. */
+export function listingFromJson(obj: Record<string, unknown>): Listing {
+  const seller = (obj.sellerInformation ?? {}) as Record<string, unknown>;
+  const itemId = typeof obj.itemId === 'string' ? obj.itemId : undefined;
+  return {
+    itemId,
+    title: String(obj.title ?? ''),
+    description: String(obj.description ?? ''),
+    sellerId: typeof seller.sellerId === 'number' ? seller.sellerId : undefined,
+    sellerName: String(seller.sellerName ?? ''),
+    priority: PRIORITY_LABELS[String(obj.priorityProduct)] ?? '',
+    isAdmarkt: itemId?.startsWith('a') ?? false,
+    hasWebsite: seller.showWebsiteUrl === true,
+  };
+}
+
 // List view uses CSS modules (ListingTitle_hz-Listing-title-new__nbyD0), so match on the stable
 // part; photo view uses plain classes. Each field lists the list-view selector first.
 const text = (root: Element, selector: string) => root.querySelector(selector)?.textContent?.trim() ?? '';

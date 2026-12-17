@@ -125,3 +125,39 @@ li:hover .mpf-block-btn {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* Auto-skip notice ------------------------------------------------------------ */
+
+#mpf-notice {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 40px);
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: #2d3c4d;
+  color: #fff;
+  font: 14px/1.4 system-ui, sans-serif;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+#mpf-notice button {
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+#mpf-notice .mpf-notice-action {
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: #f0a500;
+  color: #2d3c4d;
+  font-weight: 600;
+}

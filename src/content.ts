@@ -1,4 +1,13 @@
-import { extractListingData, hideReason, LISTING_SELECTOR, readListing, type Listing, type ListingData } from './listings';
+import { checkForEmptyPage } from './auto-skip';
+import {
+  extractListingData,
+  hideReason,
+  LISTING_SELECTOR,
+  listingFromJson,
+  readListing,
+  type Listing,
+  type ListingData,
+} from './listings';
 import { LISTINGS_MESSAGE, type Stats, type StatsRequest } from './messages';
 import { formatSellerInfo, SellerInfoStore } from './seller-info';
 import { addBlockedSeller, DEFAULT_SETTINGS, loadSettings, onSettingsChanged, saveSettings, type Settings } from './settings';
@@ -9,6 +18,8 @@ const revealed = new Set<string>();
 let settings: Settings = DEFAULT_SETTINGS;
 let stats: Stats = { total: 0, hidden: 0, reasons: {} };
 const sellerInfo = new SellerInfoStore(() => scheduleProcess());
+/** The site's last search API request, reused by auto-skip to look ahead. */
+let lastSearchUrl: string | undefined;
 
 // --- Page-wide switches, applied as classes on <html> (see content.css) ---
 
@@ -26,6 +37,8 @@ function applyRootClasses() {
 
 function process() {
   const next: Stats = { total: 0, hidden: 0, reasons: {} };
+  const itemIds: string[] = [];
+  let shown = 0;
   for (const li of document.querySelectorAll<HTMLElement>(LISTING_SELECTOR)) {
     const listing = readListing(li, listingData);
     const reason = hideReason(listing, settings);
@@ -44,8 +57,15 @@ function process() {
     else delete li.dataset.mpfReason;
 
     if (settings.enabled) decorate(li, listing, reason !== null && !isRevealed);
+    if (listing.itemId) itemIds.push(listing.itemId);
+    if (reason === null || isRevealed) shown++;
   }
   stats = next;
+  checkForEmptyPage(next.total, shown, itemIds.join(','), {
+    enabled: settings.enabled && settings.skipEmptyPages,
+    searchUrl: lastSearchUrl,
+    isVisible: (json) => hideReason(listingFromJson(json), settings) === null,
+  });
 }
 
 /** Adds a seller line (info + block button) under the seller name, or to a photo-view card. */
@@ -150,6 +170,7 @@ function scheduleProcess() {
 
 window.addEventListener('message', (event) => {
   if (event.source !== window || event.data?.type !== LISTINGS_MESSAGE) return;
+  if (typeof event.data.url === 'string' && event.data.url.includes('/lrp/api/search?')) lastSearchUrl = event.data.url;
   extractListingData(event.data.json, listingData);
   scheduleProcess();
 });
