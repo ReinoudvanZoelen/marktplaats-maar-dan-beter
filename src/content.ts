@@ -175,6 +175,11 @@ window.addEventListener('message', (event) => {
   scheduleProcess();
 });
 
+// Back/Forward may restore a page from the cache without any DOM change; re-check it.
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) scheduleProcess();
+});
+
 chrome.runtime.onMessage.addListener((message: StatsRequest, _sender, sendResponse) => {
   if (message.type === 'getStats') sendResponse(stats);
 });

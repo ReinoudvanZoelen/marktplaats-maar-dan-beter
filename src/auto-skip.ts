@@ -6,13 +6,39 @@ const SETTLE_MS = 800;
 const STATE_KEY = 'mpf-auto-skip';
 
 interface SkipState {
-  /** Pages already skipped this tab session; never skipped again, so Back still works. */
-  skipped: string[];
   /** Pages skipped since the last page with visible results. */
   chain: number;
-  /** Item ids of the last skipped page, to tell a stale DOM from the next page. */
+  /** The last page we left, and its item ids: while the next page loads the old results may still show. */
+  lastPage: string;
   lastSignature: string;
+  /** When we last moved on; older state belongs to an earlier search and is ignored. */
+  at: number;
 }
+
+const EMPTY_STATE: SkipState = { chain: 0, lastPage: '', lastSignature: '', at: 0 };
+const STATE_TTL = 60_000;
+
+/**
+ * Whether the page now shown was reached with Back/Forward. Such pages are never
+ * skipped, or Back would bounce straight forward again.
+ */
+let reachedByHistory =
+  (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'back_forward';
+
+// The Navigation API also reports the site's in-page navigations (pushState, popstate).
+(globalThis as { navigation?: EventTarget }).navigation?.addEventListener('navigate', (event) => {
+  reachedByHistory = (event as Event & { navigationType?: string }).navigationType === 'traverse';
+});
+
+// A page restored from the back/forward cache keeps running scripts but fires no "navigate".
+globalThis.addEventListener?.('pageshow', (event) => {
+  if ((event as PageTransitionEvent).persisted) reachedByHistory = true;
+});
+// A skip still pending when the page is left would otherwise resume when Back restores it.
+globalThis.addEventListener?.('pagehide', () => {
+  clearTimeout(timer);
+  timer = undefined;
+});
 
 export interface SkipContext {
   enabled: boolean;
@@ -25,9 +51,10 @@ export interface SkipContext {
 // sessionStorage survives full page loads within the tab.
 function loadState(): SkipState {
   try {
-    return { skipped: [], chain: 0, lastSignature: '', ...JSON.parse(sessionStorage.getItem(STATE_KEY) ?? '{}') };
+    const state: SkipState = { ...EMPTY_STATE, ...JSON.parse(sessionStorage.getItem(STATE_KEY) ?? '{}') };
+    return Date.now() - state.at < STATE_TTL ? state : EMPTY_STATE;
   } catch {
-    return { skipped: [], chain: 0, lastSignature: '' };
+    return EMPTY_STATE;
   }
 }
 
@@ -131,15 +158,17 @@ async function skip(signature: string, ctx: SkipContext) {
   const state = loadState();
   const page = pageKey();
   // The site may still show the page we just left while the next one loads.
-  if (signature === state.lastSignature && !state.skipped.includes(page)) return;
+  if (signature === state.lastSignature && page !== state.lastPage) return;
 
   const next = nextPageLink();
   const clickNext = () => {
     saveState({ ...loadState(), chain: 0 });
     next?.click();
   };
+  const leave = (skippedPages: number) =>
+    saveState({ chain: state.chain + skippedPages, lastPage: page, lastSignature: signature, at: Date.now() });
 
-  if (state.skipped.includes(page)) {
+  if (reachedByHistory) {
     showNotice('Alle resultaten op deze pagina zijn verborgen.', next ? { label: 'Volgende pagina', onClick: clickNext } : null);
     return;
   }
@@ -154,8 +183,10 @@ async function skip(signature: string, ctx: SkipContext) {
     } catch {
       // Fall back to clicking "Volgende" below.
     }
+    // The look-ahead takes a moment; the user may have moved on (or come back) meanwhile.
+    if (reachedByHistory || pageKey() !== page) return;
     if (target !== null) {
-      saveState({ skipped: [...state.skipped, page].slice(-200), chain: state.chain + (target - from), lastSignature: signature });
+      leave(target - from);
       location.assign(pageUrl(location.pathname, target) + location.search + location.hash);
       return;
     }
@@ -176,7 +207,7 @@ async function skip(signature: string, ctx: SkipContext) {
     showNotice(`${state.chain} pagina's achter elkaar hadden alleen verborgen resultaten.`, { label: 'Verder zoeken', onClick: clickNext });
     return;
   }
-  saveState({ skipped: [...state.skipped, page].slice(-200), chain: state.chain + 1, lastSignature: signature });
+  leave(1);
   showNotice('Alles op deze pagina is verborgen, naar de volgende pagina…', null);
   next.click();
 }
