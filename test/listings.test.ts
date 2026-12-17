@@ -74,3 +74,30 @@ describe('hideReason', () => {
     expect(hidden.length).toBeGreaterThan(0);
   });
 });
+
+describe('price kinds and places', () => {
+  it('reads the price kind and the place for every result', () => {
+    const all = listings();
+    expect(all.filter((l) => l.priceKind === 'SEE_DESCRIPTION').length).toBeGreaterThan(0);
+    expect(all.every((l) => l.priceKind !== undefined)).toBe(true);
+    // Private sellers have a city and country; webshops may only say "Heel Nederland".
+    expect(all.filter((l) => !l.isAdmarkt).every((l) => /^[^,]+, Nederland$/.test(l.place ?? ''))).toBe(true);
+    expect(all.some((l) => l.place?.includes('Heel Nederland'))).toBe(false);
+  });
+
+  it('hides only the chosen kinds of listings without a price', () => {
+    // In this fixture every ordinary result is a Dagtopper, which the default settings keep.
+    const ordinary = listings().filter((l) => !l.isAdmarkt && l.priority !== 'Topadvertentie');
+    const noPrice = ordinary.find((l) => l.priceKind === 'SEE_DESCRIPTION')!;
+    const plain = ordinary.find((l) => l.priceKind === 'FIXED')!;
+    const hideIt = settings({ hiddenPriceKinds: ['SEE_DESCRIPTION', 'FAST_BID'] });
+    expect(hideReason(noPrice, settings())).toBeNull();
+    expect(hideReason(noPrice, hideIt)).toBe('Geen prijs: Zie omschrijving');
+    expect(hideReason(plain, hideIt)).toBeNull();
+  });
+
+  it('treats a reserved listing as its own kind, whatever its price type', () => {
+    const data = extractListingData({ itemId: 'm1', reserved: true, priceInfo: { priceType: 'FIXED' }, sellerInformation: {} });
+    expect(data.get('m1')?.priceKind).toBe('RESERVED');
+  });
+});

@@ -7,7 +7,36 @@ export interface ListingData {
   sellerId?: number;
   sellerName?: string;
   hasWebsite: boolean;
+  priceKind?: string;
+  /** Destination for a route: "Utrecht, Nederland". */
+  place?: string;
 }
+
+/**
+ * Listings without a plain price, keyed by the site's priceInfo.priceType, plus
+ * RESERVED for its separate "reserved" flag. "Bieden vanaf € …" (MIN_BID) has a price.
+ */
+export const PRICE_KINDS: Record<string, string> = {
+  FAST_BID: 'Bieden',
+  RESERVED: 'Gereserveerd',
+  SEE_DESCRIPTION: 'Zie omschrijving',
+  ON_REQUEST: 'Op aanvraag',
+  NOTK: 'N.o.t.k.',
+  FREE: 'Gratis',
+};
+
+const priceKindOf = (obj: Record<string, unknown>): string | undefined => {
+  if (obj.reserved === true) return 'RESERVED';
+  const type = (obj.priceInfo as Record<string, unknown> | undefined)?.priceType;
+  return typeof type === 'string' ? type : undefined;
+};
+
+const placeOf = (obj: Record<string, unknown>): string | undefined => {
+  const location = obj.location as Record<string, unknown> | undefined;
+  // Webshops may list "Heel Nederland" (onCountryLevel): no place to drive to.
+  if (typeof location?.cityName !== 'string' || !location.cityName || location.onCountryLevel === true) return undefined;
+  return typeof location.countryName === 'string' ? `${location.cityName}, ${location.countryName}` : location.cityName;
+};
 
 /** One rendered search result, combined from the DOM and ListingData. */
 export interface Listing {
@@ -20,6 +49,9 @@ export interface Listing {
   priority: string;
   isAdmarkt: boolean;
   hasWebsite: boolean;
+  /** A PRICE_KINDS key, FIXED, MIN_BID, or undefined when unknown. */
+  priceKind?: string;
+  place?: string;
 }
 
 /** A search result in list view, or a card in photo view ("#view:gallery-view"). */
@@ -50,6 +82,8 @@ export function extractListingData(json: unknown, into = new Map<string, Listing
         sellerId: typeof seller.sellerId === 'number' ? seller.sellerId : undefined,
         sellerName: typeof seller.sellerName === 'string' ? seller.sellerName : undefined,
         hasWebsite: seller.showWebsiteUrl === true,
+        priceKind: priceKindOf(obj),
+        place: placeOf(obj),
       });
     }
     stack.push(...Object.values(obj));
@@ -72,6 +106,8 @@ export function listingFromJson(obj: Record<string, unknown>): Listing {
     priority: PRIORITY_LABELS[String(obj.priorityProduct)] ?? '',
     isAdmarkt: itemId?.startsWith('a') ?? false,
     hasWebsite: seller.showWebsiteUrl === true,
+    priceKind: priceKindOf(obj),
+    place: placeOf(obj),
   };
 }
 
@@ -83,6 +119,13 @@ const TITLE = '[class*="hz-Listing-title-new"], .hz-StructuredListing-title';
 const DESCRIPTION = '[class*="hz-Listing-description-new"]';
 const SELLER_NAME = '.hz-Listing-seller-name-new';
 const PRIORITY = '[class*="hz-Listing-priority-new"], .hz-priority-product';
+const PRICE = 'h5[class*="hz-Listing-price"], article .hz-Title--title5';
+export const LOCATION = '[data-testid="location-label"]';
+
+/** Reads the price kind from the price text, for listings missing from the page data. */
+function priceKindFromText(price: string): string | undefined {
+  return Object.keys(PRICE_KINDS).find((kind) => PRICE_KINDS[kind].toLowerCase() === price.toLowerCase());
+}
 
 export function readListing(li: Element, data: Map<string, ListingData>): Listing {
   const title = text(li, TITLE);
@@ -103,6 +146,8 @@ export function readListing(li: Element, data: Map<string, ListingData>): Listin
     priority: text(li, PRIORITY),
     isAdmarkt: itemId?.startsWith('a') ?? false,
     hasWebsite: known?.hasWebsite ?? li.querySelector('.hz-Listing-seller-external-link') !== null,
+    priceKind: known?.priceKind ?? priceKindFromText(text(li, PRICE)),
+    place: known ? known.place : text(li, LOCATION) || undefined,
   };
 }
 
@@ -129,5 +174,8 @@ export function hideReason(listing: Listing, settings: Settings): string | null 
   if (settings.hideDagtoppers && priority.includes('dagtopper')) return 'Dagtopper';
   if (settings.hideAdmarkt && listing.isAdmarkt) return `Advertentie van webwinkel: ${listing.sellerName}`;
   if (settings.hideWebsiteSellers && listing.hasWebsite) return `Verkoper met website: ${listing.sellerName}`;
+  if (listing.priceKind && settings.hiddenPriceKinds.includes(listing.priceKind)) {
+    return `Geen prijs: ${PRICE_KINDS[listing.priceKind] ?? listing.priceKind}`;
+  }
   return null;
 }

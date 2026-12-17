@@ -4,11 +4,13 @@ import {
   hideReason,
   LISTING_SELECTOR,
   listingFromJson,
+  LOCATION,
   readListing,
   type Listing,
   type ListingData,
 } from './listings';
 import { LISTINGS_MESSAGE, type Stats, type StatsRequest } from './messages';
+import { routeUrl } from './route';
 import { formatSellerInfo, SellerInfoStore } from './seller-info';
 import { addBlockedSeller, DEFAULT_SETTINGS, loadSettings, onSettingsChanged, saveSettings, type Settings } from './settings';
 
@@ -29,6 +31,8 @@ function applyRootClasses() {
   root.toggle('mpf-enabled', on);
   root.toggle('mpf-hide-banners', on && settings.hideBanners);
   root.toggle('mpf-hide-other-sellers', on && settings.hideOtherSellerBlocks);
+  root.toggle('mpf-hide-header-links', on && settings.hideHeaderLinks);
+  root.toggle('mpf-city-routes', on && settings.cityRoutes);
   root.toggle('mpf-compact', on && settings.compactLayout);
   root.toggle('mpf-style-collapse', settings.hiddenStyle === 'collapse');
 }
@@ -95,6 +99,26 @@ function decorate(li: Element, listing: Listing, hidden: boolean) {
     }
     fillSellerLine(line, listing.sellerName, infoText);
   }
+
+  if (listing.place) markCity(li, listing.place);
+}
+
+/** Marks the city label(s) so a click opens a route (see the click handler). */
+function markCity(li: Element, place: string) {
+  let labels = [...li.querySelectorAll<HTMLElement>(LOCATION)];
+  if (!labels.length) {
+    // Photo view: an unmarked element holding just the city name.
+    const city = place.split(',')[0].trim();
+    labels = [...li.querySelectorAll<HTMLElement>('article span, article div')].filter(
+      (el) => el.childElementCount === 0 && el.textContent?.trim() === city,
+    );
+  }
+  for (const label of labels) {
+    if (label.dataset.mpfPlace === place) continue;
+    label.classList.add('mpf-city');
+    label.dataset.mpfPlace = place;
+    label.title = `Route naar ${place} in Google Maps`;
+  }
 }
 
 function createSellerLine(withName: boolean): Element {
@@ -137,6 +161,14 @@ document.addEventListener(
     const target = event.target as Element | null;
     const li = target?.closest(LISTING_SELECTOR);
     if (!target || !li) return;
+
+    const city = target.closest<HTMLElement>('.mpf-city');
+    if (city?.dataset.mpfPlace && settings.enabled && settings.cityRoutes) {
+      event.preventDefault();
+      event.stopPropagation();
+      window.open(routeUrl(city.dataset.mpfPlace, settings.routeOrigin), '_blank', 'noopener');
+      return;
+    }
 
     if (target.closest('.mpf-block-btn')) {
       event.preventDefault();

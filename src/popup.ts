@@ -16,6 +16,17 @@ function bindSettingInputs() {
   }
 }
 
+function bindPriceKinds() {
+  const boxes = [...document.querySelectorAll<HTMLInputElement>('[data-price-kind]')];
+  for (const box of boxes) {
+    box.checked = settings.hiddenPriceKinds.includes(box.dataset.priceKind!);
+    box.addEventListener('change', () => {
+      const hiddenPriceKinds = boxes.filter((b) => b.checked).map((b) => b.dataset.priceKind!);
+      void saveSettings({ hiddenPriceKinds });
+    });
+  }
+}
+
 function bindKeywords() {
   const textarea = document.getElementById('keywords') as HTMLTextAreaElement;
   textarea.value = settings.blockedKeywords.join('\n');
@@ -77,6 +88,7 @@ async function showStats() {
 void (async () => {
   settings = await loadSettings();
   bindSettingInputs();
+  bindPriceKinds();
   bindKeywords();
   renderSellers();
   await showStats();

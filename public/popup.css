@@ -66,3 +66,18 @@ textarea {
   cursor: pointer;
   color: #a00;
 }
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.indent {
+  padding-left: 22px;
+}
+
+.indent input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+}

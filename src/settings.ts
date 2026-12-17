@@ -19,6 +19,14 @@ export interface Settings {
   /** "Ook van deze adverteerder" strips under a listing. */
   hideOtherSellerBlocks: boolean;
   hideBanners: boolean;
+  /** The help/terms/safety links at the top of every page. */
+  hideHeaderLinks: boolean;
+  /** PRICE_KINDS keys (listings.ts) to hide, e.g. "Bieden" or "Zie omschrijving". */
+  hiddenPriceKinds: string[];
+  /** Clicking the city opens a Google Maps route to it. */
+  cityRoutes: boolean;
+  /** Route start; empty lets Google Maps use the current location. */
+  routeOrigin: string;
   /** Go to the next page automatically when every result on a page is hidden. */
   skipEmptyPages: boolean;
   compactLayout: boolean;
@@ -37,6 +45,10 @@ export const DEFAULT_SETTINGS: Settings = {
   hideWebsiteSellers: false,
   hideOtherSellerBlocks: true,
   hideBanners: true,
+  hideHeaderLinks: true,
+  hiddenPriceKinds: [],
+  cityRoutes: true,
+  routeOrigin: '',
   skipEmptyPages: true,
   compactLayout: false,
   showSellerInfo: true,

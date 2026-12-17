@@ -24,12 +24,30 @@
       <label><input type="checkbox" data-setting="hideWebsiteSellers" /> Verkopers met een eigen website</label>
       <label><input type="checkbox" data-setting="hideOtherSellerBlocks" /> "Ook van deze adverteerder"</label>
       <label><input type="checkbox" data-setting="hideBanners" /> Reclamebanners</label>
+      <label><input type="checkbox" data-setting="hideHeaderLinks" /> Links bovenaan (Help en info, Voorwaarden, …)</label>
+    </section>
+
+    <section>
+      <h2>Zonder vaste prijs verbergen</h2>
+      <div class="columns">
+        <label><input type="checkbox" data-price-kind="FAST_BID" /> Bieden</label>
+        <label><input type="checkbox" data-price-kind="RESERVED" /> Gereserveerd</label>
+        <label><input type="checkbox" data-price-kind="SEE_DESCRIPTION" /> Zie omschrijving</label>
+        <label><input type="checkbox" data-price-kind="ON_REQUEST" /> Op aanvraag</label>
+        <label><input type="checkbox" data-price-kind="NOTK" /> N.o.t.k.</label>
+        <label><input type="checkbox" data-price-kind="FREE" /> Gratis</label>
+      </div>
     </section>
 
     <section>
       <h2>Weergave</h2>
       <label><input type="checkbox" data-setting="skipEmptyPages" /> Pagina's met alleen verborgen resultaten overslaan</label>
       <label><input type="checkbox" data-setting="showSellerInfo" /> Verkopersinfo (jaren actief, ervaringen)</label>
+      <label><input type="checkbox" data-setting="cityRoutes" /> Klik op plaats: route in Google Maps</label>
+      <label class="indent">
+        Vertrek vanaf
+        <input type="text" data-setting="routeOrigin" placeholder="huidige locatie" spellcheck="false" />
+      </label>
       <label><input type="checkbox" data-setting="compactLayout" /> Compacte lijst</label>
       <label>
         Verborgen resultaten

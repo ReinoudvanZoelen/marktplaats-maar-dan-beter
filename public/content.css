@@ -161,3 +161,26 @@ li:hover .mpf-block-btn {
   color: #2d3c4d;
   font-weight: 600;
 }
+
+/* Clickable city: Google Maps route ------------------------------------------- */
+
+.mpf-city-routes .mpf-city {
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
+.mpf-city-routes .mpf-city::after {
+  content: " ↗";
+  font-size: 0.85em;
+}
+
+.mpf-city-routes .mpf-city:hover {
+  color: #0063d1 !important;
+}
+
+/* Header ------------------------------------------------------------------------ */
+
+.mpf-hide-header-links .hz-Header-links {
+  display: none !important;
+}
