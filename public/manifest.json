@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Marktplaats Filter",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Verberg topadvertenties, webwinkels en ongewenste verkopers in de zoekresultaten van Marktplaats.",
   "permissions": ["storage"],
   "host_permissions": ["https://www.marktplaats.nl/*"],

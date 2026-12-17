@@ -1,4 +1,6 @@
 import { checkForEmptyPage } from './auto-skip';
+import { type CategoryEntry, loadCategoryIndex } from './category-index';
+import { isSearchInput, renderCategorySuggestions } from './category-suggestions';
 import { categoryCss, labelCategoryMenus } from './categories';
 import { removeExpand, renderExpand } from './details-panel';
 import { ListingDetailsStore } from './listing-details';
@@ -29,6 +31,8 @@ const listingDetails = new ListingDetailsStore(() => scheduleProcess());
 const expanded = new Set<string>();
 /** The summary's "show hidden listings" button. */
 let showingAll = false;
+/** All categories, loaded the first time the search box gets focus. */
+let categoryIndex: CategoryEntry[] | undefined;
 /** The site's last search API request, reused by auto-skip to look ahead. */
 let lastSearchUrl: string | undefined;
 
@@ -52,6 +56,7 @@ function applyRootClasses() {
 
 function process() {
   if (settings.enabled && settings.groupCategories) labelCategoryMenus(document);
+  renderCategorySuggestions(categoryIndex, settings.enabled && settings.categorySuggestions);
   const next: Stats = { total: 0, hidden: 0, reasons: {} };
   const itemIds: string[] = [];
   let shown = 0;
@@ -230,6 +235,30 @@ document.addEventListener(
       event.stopPropagation();
       process();
     }
+  },
+  true,
+);
+
+// --- Category suggestions in the search box ---
+
+document.addEventListener('focusin', (event) => {
+  if (categoryIndex || !settings.enabled || !settings.categorySuggestions || !isSearchInput(event.target)) return;
+  void loadCategoryIndex().then((entries) => {
+    categoryIndex = entries;
+    scheduleProcess();
+  });
+});
+
+document.addEventListener('input', (event) => {
+  if (isSearchInput(event.target)) scheduleProcess();
+});
+
+// The suggestion list closes when the search box loses focus, which a mousedown on
+// our link would cause before its click lands.
+document.addEventListener(
+  'mousedown',
+  (event) => {
+    if ((event.target as Element | null)?.closest?.('.mpf-cat-suggestion')) event.preventDefault();
   },
   true,
 );

@@ -29,6 +29,8 @@ export interface Settings {
   expandableListings: boolean;
   /** PRICE_KINDS keys (listings.ts) to hide, e.g. "Bieden" or "Zie omschrijving". */
   hiddenPriceKinds: string[];
+  /** Matching categories above the search suggestions. */
+  categorySuggestions: boolean;
   /** Show the category menus in groups (Vervoer, Wonen en tuin, ...). */
   groupCategories: boolean;
   /** Clicking the city opens a Google Maps route to it. */
@@ -59,6 +61,7 @@ export const DEFAULT_SETTINGS: Settings = {
   expandableListings: true,
   hiddenPriceKinds: [],
   groupCategories: true,
+  categorySuggestions: true,
   cityRoutes: true,
   routeOrigin: '',
   skipEmptyPages: true,

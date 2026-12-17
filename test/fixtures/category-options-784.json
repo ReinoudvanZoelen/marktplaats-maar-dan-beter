@@ -1,0 +1,394 @@
+{
+ "searchCategoryOptions": [
+  {
+   "fullName": "Sport en Fitness",
+   "id": 784,
+   "key": "sport-en-fitness",
+   "name": "Sport en Fitness"
+  },
+  {
+   "fullName": "Badminton",
+   "id": 785,
+   "key": "badminton",
+   "name": "Badminton",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Ballet",
+   "id": 1780,
+   "key": "ballet",
+   "name": "Ballet",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Basketbal",
+   "id": 786,
+   "key": "basketbal",
+   "name": "Basketbal",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Bergsport en Wandelen",
+   "id": 787,
+   "key": "bergsport-en-wandelen",
+   "name": "Bergsport en Wandelen",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Bidons",
+   "id": 3158,
+   "key": "bidons",
+   "name": "Bidons",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Biljarten en Poolen",
+   "id": 789,
+   "key": "biljarten-en-poolen",
+   "name": "Biljarten en Poolen",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Boksen",
+   "id": 3157,
+   "key": "boksen",
+   "name": "Boksen",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Bowlen",
+   "id": 790,
+   "key": "bowlen",
+   "name": "Bowlen",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Dansen",
+   "id": 3154,
+   "key": "dansen",
+   "name": "Dansen",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Darts",
+   "id": 791,
+   "key": "darts",
+   "name": "Darts",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Fitnessapparatuur",
+   "id": 803,
+   "key": "fitnessapparatuur",
+   "name": "Fitnessapparatuur",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Fitnessmaterialen",
+   "id": 793,
+   "key": "fitnessmaterialen",
+   "name": "Fitnessmaterialen",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Gezondheidsproducten en Wellness",
+   "id": 1386,
+   "key": "gezondheidsproducten-en-wellness",
+   "name": "Gezondheidsproducten en Wellness",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Golf",
+   "id": 794,
+   "key": "golf",
+   "name": "Golf",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Handbal",
+   "id": 1781,
+   "key": "handbal",
+   "name": "Handbal",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Handboogschieten",
+   "id": 2139,
+   "key": "handboogschieten",
+   "name": "Handboogschieten",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Hartslagmeters",
+   "id": 795,
+   "key": "hartslagmeters",
+   "name": "Hartslagmeters",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Hockey",
+   "id": 796,
+   "key": "hockey",
+   "name": "Hockey",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Hoelahoeps",
+   "id": 3159,
+   "key": "hoelahoeps",
+   "name": "Hoelahoeps",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Honkbal en Softbal",
+   "id": 1782,
+   "key": "honkbal-en-softbal",
+   "name": "Honkbal en Softbal",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "IJshockey",
+   "id": 2140,
+   "key": "ijshockey",
+   "name": "IJshockey",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Karting",
+   "id": 797,
+   "key": "karting",
+   "name": "Karting",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Klimsport",
+   "id": 3156,
+   "key": "klimsport",
+   "name": "Klimsport",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Korfbal",
+   "id": 1385,
+   "key": "korfbal",
+   "name": "Korfbal",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Loopsport en Atletiek",
+   "id": 799,
+   "key": "loopsport-en-atletiek",
+   "name": "Loopsport en Atletiek",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Massageproducten",
+   "id": 800,
+   "key": "massageproducten",
+   "name": "Massageproducten",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Padel",
+   "id": 3152,
+   "key": "padel",
+   "name": "Padel",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Rugby",
+   "id": 804,
+   "key": "rugby",
+   "name": "Rugby",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Sauna",
+   "id": 805,
+   "key": "sauna",
+   "name": "Sauna",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Schaatsen",
+   "id": 806,
+   "key": "schaatsen",
+   "name": "Schaatsen",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Schietsport-accessoires",
+   "id": 3153,
+   "key": "schietsport-accessoires",
+   "name": "Schietsport-accessoires",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Skateboarden",
+   "id": 1444,
+   "key": "skateboarden",
+   "name": "Skateboarden",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Skeelers",
+   "id": 807,
+   "key": "skeelers",
+   "name": "Skeelers",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Skiën en Langlaufen",
+   "id": 808,
+   "key": "skien-en-langlaufen",
+   "name": "Skiën en Langlaufen",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Snowboarden",
+   "id": 809,
+   "key": "snowboarden",
+   "name": "Snowboarden",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Springtouwen",
+   "id": 3160,
+   "key": "springtouwen",
+   "name": "Springtouwen",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Squash",
+   "id": 811,
+   "key": "squash",
+   "name": "Squash",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Tafeltennis",
+   "id": 812,
+   "key": "tafeltennis",
+   "name": "Tafeltennis",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Tennis",
+   "id": 813,
+   "key": "tennis",
+   "name": "Tennis",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Turnen",
+   "id": 1445,
+   "key": "turnen",
+   "name": "Turnen",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Vechtsporten en Zelfverdediging",
+   "id": 814,
+   "key": "vechtsporten-en-zelfverdediging",
+   "name": "Vechtsporten en Zelfverdediging",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Vliegeren",
+   "id": 815,
+   "key": "vliegeren",
+   "name": "Vliegeren",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Voetbal",
+   "id": 816,
+   "key": "voetbal",
+   "name": "Voetbal",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Volleybal",
+   "id": 1783,
+   "key": "volleybal",
+   "name": "Volleybal",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Wielrennen",
+   "id": 792,
+   "key": "wielrennen",
+   "name": "Wielrennen",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Yoga en Pilates",
+   "id": 3155,
+   "key": "yoga-en-pilates",
+   "name": "Yoga en Pilates",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Zweefvliegen en Paragliding",
+   "id": 818,
+   "key": "zweefvliegen-en-paragliding",
+   "name": "Zweefvliegen en Paragliding",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  },
+  {
+   "fullName": "Overige Sport en Fitness",
+   "id": 801,
+   "key": "overige-sport-en-fitness",
+   "name": "Overige Sport en Fitness",
+   "parentId": 784,
+   "parentKey": "sport-en-fitness"
+  }
+ ]
+}

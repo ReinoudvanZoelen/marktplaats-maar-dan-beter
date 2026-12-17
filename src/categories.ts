@@ -25,6 +25,9 @@ const COLUMNS = 4;
 const ROOT = '.mpf-group-categories';
 const FOLDOUT = `${ROOT} .hz-CategoryMenuBar-list`;
 export const DROPDOWN = '.hz-Options-container[aria-labelledby="categoryId"]';
+/** On a category page the dropdown lists that category's subcategories; those stay as they are. */
+const GROUPED_DROPDOWN = `${DROPDOWN}.mpf-cat-grouped`;
+const TOP_LEVEL_IDS = new Set(CATEGORY_GROUPS.flatMap((g) => g.ids));
 
 /**
  * Stylesheet that regroups both menus without touching the site's own elements:
@@ -36,10 +39,10 @@ export function categoryCss(): string {
     `${FOLDOUT} { display: grid !important; grid-template-columns: repeat(${COLUMNS}, 1fr); column-count: auto !important; height: auto !important; column-gap: 24px; }`,
     `${FOLDOUT} > li { grid-row: 99; }`,
     `${FOLDOUT} > li.mpf-cat-first::before { content: attr(data-mpf-group); display: block; margin: 12px 0 4px; font-weight: 700; font-size: 13px; color: #2d3c4d; }`,
-    `${ROOT} ${DROPDOWN} { display: flex !important; flex-direction: column; }`,
-    `${ROOT} ${DROPDOWN} > .hz-Custom-Option { order: 10000; }`,
-    `${ROOT} ${DROPDOWN} > .hz-Custom-Option[data-value="0"] { order: 0; }`,
-    `${ROOT} ${DROPDOWN} > .mpf-cat-heading { padding: 10px 12px 2px; font-weight: 700; font-size: 12px; color: #6b6b6b; text-transform: uppercase; letter-spacing: 0.03em; pointer-events: none; }`,
+    `${ROOT} ${GROUPED_DROPDOWN} { display: flex !important; flex-direction: column; }`,
+    `${ROOT} ${GROUPED_DROPDOWN} > .hz-Custom-Option { order: 10000; }`,
+    `${ROOT} ${GROUPED_DROPDOWN} > .hz-Custom-Option[data-value="0"] { order: 0; }`,
+    `${ROOT} ${GROUPED_DROPDOWN} > .mpf-cat-heading { padding: 10px 12px 2px; font-weight: 700; font-size: 12px; color: #6b6b6b; text-transform: uppercase; letter-spacing: 0.03em; pointer-events: none; }`,
   ];
 
   let bandStart = 1;
@@ -56,9 +59,9 @@ export function categoryCss(): string {
   }
 
   CATEGORY_GROUPS.forEach((group, g) => {
-    rules.push(`${ROOT} ${DROPDOWN} > .mpf-cat-heading[data-group="${g}"] { order: ${(g + 1) * 100}; }`);
+    rules.push(`${ROOT} ${GROUPED_DROPDOWN} > .mpf-cat-heading[data-group="${g}"] { order: ${(g + 1) * 100}; }`);
     group.ids.forEach((id, i) => {
-      rules.push(`${ROOT} ${DROPDOWN} > .hz-Custom-Option[data-value="${id}"] { order: ${(g + 1) * 100 + 1 + i}; }`);
+      rules.push(`${ROOT} ${GROUPED_DROPDOWN} > .hz-Custom-Option[data-value="${id}"] { order: ${(g + 1) * 100 + 1 + i}; }`);
     });
   });
   return rules.join('\n');
@@ -81,7 +84,16 @@ export function labelCategoryMenus(root: ParentNode) {
   }
 
   const dropdown = root.querySelector(DROPDOWN);
-  if (dropdown && !dropdown.querySelector(':scope > .mpf-cat-heading')) {
+  if (!dropdown) return;
+  const options = [...dropdown.querySelectorAll<HTMLElement>(':scope > .hz-Custom-Option')];
+  const topLevel = options.filter((o) => TOP_LEVEL_IDS.has(Number(o.dataset.value))).length;
+  const grouped = topLevel > TOP_LEVEL_IDS.size / 2;
+  if (dropdown.classList.contains('mpf-cat-grouped') !== grouped) dropdown.classList.toggle('mpf-cat-grouped', grouped);
+  if (!grouped) {
+    for (const heading of dropdown.querySelectorAll(':scope > .mpf-cat-heading')) heading.remove();
+    return;
+  }
+  if (!dropdown.querySelector(':scope > .mpf-cat-heading')) {
     CATEGORY_GROUPS.forEach((group, g) => {
       const heading = document.createElement('div');
       heading.className = 'mpf-cat-heading';
