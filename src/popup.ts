@@ -209,6 +209,22 @@ function bindReset() {
   });
 }
 
+// --- Site access: Firefox lets users take it away, after which nothing is filtered ---
+
+const SITE = { origins: ['https://www.marktplaats.nl/*'] };
+
+async function checkSiteAccess() {
+  const box = $('access');
+  box.hidden = await chrome.permissions.contains(SITE);
+  $('grant-access').onclick = async () => {
+    // Must run straight from the click: browsers only show the prompt for a user action.
+    if (await chrome.permissions.request(SITE)) {
+      box.hidden = true;
+      $('stats').replaceChildren(el('p', 'stats-empty', 'Toegang gegeven. Herlaad het Marktplaats-tabblad.'));
+    }
+  };
+}
+
 // --- What the filter did on the current tab ---
 
 async function showStats() {
@@ -254,5 +270,5 @@ void (async () => {
   renderSellers();
   bindReset();
   refresh();
-  await Promise.all([showStats(), showHistory(), showHiddenListings()]);
+  await Promise.all([checkSiteAccess(), showStats(), showHistory(), showHiddenListings()]);
 })();

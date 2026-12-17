@@ -1,6 +1,6 @@
 # Marktplaats Filter
 
-Extensie voor Chrome en Edge (Manifest V3, TypeScript) die de zoekresultaten op marktplaats.nl opruimt:
+Extensie voor Chrome, Edge en Firefox (Manifest V3, TypeScript) die de zoekresultaten op marktplaats.nl opruimt:
 
 - verberg topadvertenties, webwinkeladvertenties (Admarkt), dagtoppers en verkopers met een website
 - blokkeer verkopers met de 🚫-knop naast hun naam (onthouden op verkoper-id)
@@ -35,6 +35,24 @@ Laden: `chrome://extensions` (of `edge://extensions`) → Ontwikkelaarsmodus →
 Klik na het opnieuw bouwen op het herlaadicoon van de extensie en ververs het tabblad met Marktplaats.
 
 `npm run zip` maakt een zip voor de Chrome Web Store of Edge Add-ons.
+
+### Firefox
+
+Firefox krijgt een eigen build in `dist-firefox/`, met een add-on-id en de verklaring dat de extensie geen
+gegevens verzamelt (vereist door addons.mozilla.org). Werkt vanaf Firefox 140, en Firefox voor Android 142.
+
+```
+npm run build:firefox   # of npm run watch:firefox
+npm run test:firefox    # start Firefox zonder venster en test de extensie op marktplaats.nl
+npm run zip:firefox     # zip voor addons.mozilla.org
+```
+
+Laden: `about:debugging#/runtime/this-firefox` → **Tijdelijke add-on laden** → kies `dist-firefox/manifest.json`.
+Een tijdelijke add-on verdwijnt als Firefox sluit.
+
+In Firefox kan een gebruiker de toegang tot marktplaats.nl uitzetten; de instellingen tonen dan een knop om die
+weer te geven. Bij het indienen op addons.mozilla.org vraagt Mozilla om de broncode, omdat de code gebundeld
+is: upload een zip van deze repository en verwijs naar de stappen hierboven.
 
 ## Hoe het werkt
 

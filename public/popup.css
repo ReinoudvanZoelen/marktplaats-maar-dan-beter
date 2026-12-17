@@ -637,6 +637,37 @@ input.months {
   background: var(--orange-tint);
 }
 
+/* Dark text: the brand blue is too light behind white text. */
+.button.primary {
+  border: 1px solid var(--blue);
+  background: var(--blue);
+  color: var(--ink);
+}
+
+.button.primary:hover {
+  background: #2f80d1;
+}
+
+/* --- Site access (Firefox lets users switch it off) --- */
+
+.access {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--orange-tint);
+  border-bottom: 1px solid #f3b79b;
+  box-shadow: inset 3px 0 0 var(--orange);
+}
+
+.access[hidden] {
+  display: none;
+}
+
+.access p {
+  margin: 0;
+}
+
 .button.plain {
   border: 1px solid #d6d3d8;
   background: #fff;
