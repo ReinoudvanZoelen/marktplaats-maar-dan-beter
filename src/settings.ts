@@ -23,6 +23,8 @@ export interface Settings {
   hideHeaderLinks: boolean;
   /** PRICE_KINDS keys (listings.ts) to hide, e.g. "Bieden" or "Zie omschrijving". */
   hiddenPriceKinds: string[];
+  /** Show the category menus in groups (Vervoer, Wonen en tuin, ...). */
+  groupCategories: boolean;
   /** Clicking the city opens a Google Maps route to it. */
   cityRoutes: boolean;
   /** Route start; empty lets Google Maps use the current location. */
@@ -47,6 +49,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hideBanners: true,
   hideHeaderLinks: true,
   hiddenPriceKinds: [],
+  groupCategories: true,
   cityRoutes: true,
   routeOrigin: '',
   skipEmptyPages: true,

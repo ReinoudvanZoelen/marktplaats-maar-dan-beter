@@ -1,4 +1,5 @@
 import { checkForEmptyPage } from './auto-skip';
+import { categoryCss, labelCategoryMenus } from './categories';
 import {
   extractListingData,
   hideReason,
@@ -33,6 +34,7 @@ function applyRootClasses() {
   root.toggle('mpf-hide-other-sellers', on && settings.hideOtherSellerBlocks);
   root.toggle('mpf-hide-header-links', on && settings.hideHeaderLinks);
   root.toggle('mpf-city-routes', on && settings.cityRoutes);
+  root.toggle('mpf-group-categories', on && settings.groupCategories);
   root.toggle('mpf-compact', on && settings.compactLayout);
   root.toggle('mpf-style-collapse', settings.hiddenStyle === 'collapse');
 }
@@ -40,6 +42,7 @@ function applyRootClasses() {
 // --- Per listing ---
 
 function process() {
+  if (settings.enabled && settings.groupCategories) labelCategoryMenus(document);
   const next: Stats = { total: 0, hidden: 0, reasons: {} };
   const itemIds: string[] = [];
   let shown = 0;
@@ -225,6 +228,10 @@ function readNextData() {
     // Not a page with listing data.
   }
 }
+
+// Generated from the category groups, so it can't live in content.css.
+const categoryStyle = Object.assign(document.createElement('style'), { textContent: categoryCss() });
+document.documentElement.append(categoryStyle);
 
 function start() {
   readNextData();
