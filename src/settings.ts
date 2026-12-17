@@ -4,6 +4,8 @@ export interface BlockedSeller {
   name: string;
 }
 
+import type { TrustMode } from './seller-trust';
+
 export type HiddenStyle = 'remove' | 'collapse';
 
 export interface Settings {
@@ -48,6 +50,11 @@ export interface Settings {
   /** Go to the next page automatically when every result on a page is hidden. */
   skipEmptyPages: boolean;
   compactLayout: boolean;
+  /** Warn about, or hide, sellers with a new account or no reviews. */
+  sellerTrust: TrustMode;
+  trustNoReviews: boolean;
+  /** Accounts younger than this many months count as new; 0 turns the check off. */
+  trustMinAccountMonths: number;
   /** Years active, rating and number of reviews next to the seller name. */
   showSellerInfo: boolean;
   hiddenStyle: HiddenStyle;
@@ -79,6 +86,9 @@ export const DEFAULT_SETTINGS: Settings = {
   skipEmptyPages: true,
   compactLayout: false,
   showSellerInfo: true,
+  sellerTrust: 'flag',
+  trustNoReviews: false,
+  trustMinAccountMonths: 6,
   hiddenStyle: 'collapse',
   blockedSellers: [],
   blockedKeywords: [],

@@ -18,7 +18,8 @@ import {
 } from './listings';
 import { LISTINGS_MESSAGE, type Stats, type StatsRequest } from './messages';
 import { routeUrl } from './route';
-import { formatSellerInfo, SellerInfoStore } from './seller-info';
+import { formatSellerInfo, type SellerInfo, SellerInfoStore } from './seller-info';
+import { trustWarnings } from './seller-trust';
 import { groupBySeller, type SellerGroups } from './seller-groups';
 import { renderSummary } from './summary';
 import { addBlockedSeller, DEFAULT_SETTINGS, normalizeName, loadSettings, onSettingsChanged, saveSettings, type Settings } from './settings';
@@ -72,14 +73,18 @@ function process() {
   let shown = 0;
   const rows = [...document.querySelectorAll<HTMLElement>(LISTING_SELECTOR)].map((li) => {
     const listing = readListing(li, listingData);
-    return { li, listing, reason: reasonToHide(listing) };
+    let reason = reasonToHide(listing);
+    const info = reason === null ? sellerInfoFor(listing) : undefined;
+    const warnings = info && settings.enabled && settings.sellerTrust !== 'off' ? trustWarnings(info, trustOptions()) : [];
+    if (warnings.length && settings.sellerTrust === 'hide') reason = `Weinig bekende verkoper: ${warnings.join(', ')}`;
+    return { li, listing, reason, info, warnings };
   });
   const groups: SellerGroups =
     settings.enabled && settings.collapseSellerListings
       ? groupBySeller(rows.map((row) => (row.reason === null ? sellerKey(row.listing) : undefined)))
       : { folded: new Map(), extra: new Map() };
 
-  rows.forEach(({ li, listing, reason: ownReason }, index) => {
+  rows.forEach(({ li, listing, reason: ownReason, info, warnings }, index) => {
     const leader = groups.folded.get(index);
     const groupOpen = showingAll || (leader !== undefined && openSellers.has(sellerKey(rows[leader].listing)!));
     const folded = leader !== undefined && !groupOpen;
@@ -106,7 +111,7 @@ function process() {
     if (shownNow && sighting?.isNew && settings.markNewListings) next.newCount!++;
     if (shownNow && sighting?.was !== undefined && settings.showPriceDrops) next.priceDrops!++;
 
-    if (settings.enabled) decorate(li, listing, reason !== null && !isRevealed);
+    if (settings.enabled) decorate(li, listing, reason !== null && !isRevealed, info, warnings);
     markHistory(li, settings.enabled ? sighting : undefined, listing.priceCents);
     renderGroupToggle(li, sellerKey(listing), groups.extra.get(index), showingAll || openSellers.has(sellerKey(listing) ?? ''));
     if (listing.itemId) itemIds.push(listing.itemId);
@@ -120,6 +125,15 @@ function process() {
     isVisible: (json) => reasonToHide(listingFromJson(json)) === null,
   });
 }
+
+/** Seller info when it is wanted: shown next to the name, or needed for the trust check. */
+function sellerInfoFor(listing: Listing): SellerInfo | undefined {
+  const wanted = settings.enabled && (settings.showSellerInfo || settings.sellerTrust !== 'off');
+  if (!wanted || listing.sellerId === undefined) return undefined;
+  return sellerInfo.get(listing.sellerId) ?? undefined;
+}
+
+const trustOptions = () => ({ noReviews: settings.trustNoReviews, minAccountMonths: settings.trustMinAccountMonths });
 
 function reasonToHide(listing: Listing): string | null {
   if (settings.enabled && hiddenListings.has(listing.itemId)) return 'Door jou verborgen';
@@ -157,10 +171,10 @@ function renderGroupToggle(li: HTMLElement, seller: string | undefined, extra: n
 }
 
 /** Adds a seller line (info + block button) under the seller name, or to a photo-view card. */
-function decorate(li: Element, listing: Listing, hidden: boolean) {
-  const wantInfo = settings.showSellerInfo && !hidden && listing.sellerId !== undefined;
-  const info = wantInfo ? sellerInfo.get(listing.sellerId!) : undefined;
-  const infoText = info ? formatSellerInfo(info) : '';
+function decorate(li: Element, listing: Listing, hidden: boolean, info: SellerInfo | undefined, warnings: string[]) {
+  const warning = !hidden && warnings.length ? warnings : [];
+  // The warning needs the seller info for context, even when the info is switched off.
+  const infoText = info && !hidden && (settings.showSellerInfo || warning.length) ? formatSellerInfo(info) : '';
 
   // List view renders each listing three times (desktop, tablet, mobile); only one is visible.
   const nameContainers = li.querySelectorAll('[class*="hz-Listing-seller-name-container"]');
@@ -170,7 +184,7 @@ function decorate(li: Element, listing: Listing, hidden: boolean) {
       line = createSellerLine(false);
       container.after(line);
     }
-    fillSellerLine(line, listing.sellerName, infoText);
+    fillSellerLine(line, listing.sellerName, infoText, warning);
   }
 
   // Photo view has no seller name at all, so the line includes it.
@@ -181,7 +195,7 @@ function decorate(li: Element, listing: Listing, hidden: boolean) {
       line = createSellerLine(true);
       card.append(line);
     }
-    fillSellerLine(line, listing.sellerName, infoText);
+    fillSellerLine(line, listing.sellerName, infoText, warning);
   }
 
   if (listing.place) markCity(li, listing.place);
@@ -265,12 +279,18 @@ function createSellerLine(withName: boolean): Element {
 }
 
 // Only touch the DOM when something changed: our MutationObserver sees every write.
-function fillSellerLine(line: Element, name: string, infoText: string) {
+function fillSellerLine(line: Element, name: string, infoText: string, warnings: string[]) {
   const setText = (el: Element | null, value: string) => {
     if (el && el.textContent !== value) el.textContent = value;
   };
   setText(line.querySelector('.mpf-seller-name'), name);
-  setText(line.querySelector('.mpf-seller-info'), infoText);
+  const info = line.querySelector<HTMLElement>('.mpf-seller-info');
+  setText(info, warnings.length ? `⚠ ${infoText}` : infoText);
+  const title = warnings.length
+    ? `Let op: ${warnings.join(' en ')}. Betaal niet vooruit en spreek liever af om te ruilen of op te halen.`
+    : '';
+  if (info && info.title !== title) info.title = title;
+  if (line.classList.contains('mpf-seller-warn') !== warnings.length > 0) line.classList.toggle('mpf-seller-warn', warnings.length > 0);
 }
 
 async function hideListing(li: Element) {

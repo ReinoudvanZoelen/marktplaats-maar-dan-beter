@@ -422,3 +422,11 @@ article > .mpf-group {
 .mpf-group-btn:hover {
   text-decoration: underline;
 }
+
+/* Weinig bekende verkoper ---------------------------------------------------------- */
+
+.mpf-seller-warn .mpf-seller-info {
+  color: #b05a00;
+  font-weight: 600;
+  cursor: help;
+}

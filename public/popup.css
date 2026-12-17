@@ -91,3 +91,7 @@ button.link {
   text-decoration: underline;
   cursor: pointer;
 }
+
+input.months {
+  width: 4em;
+}

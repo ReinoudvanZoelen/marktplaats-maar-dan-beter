@@ -11,6 +11,13 @@ function bindSettingInputs() {
     if (input instanceof HTMLInputElement && input.type === 'checkbox') {
       input.checked = settings[key] as boolean;
       input.addEventListener('change', () => void saveSettings({ [key]: input.checked }));
+    } else if (input instanceof HTMLInputElement && input.type === 'number') {
+      input.value = String(settings[key]);
+      input.addEventListener('change', () => {
+        const value = Math.max(0, Math.round(Number(input.value) || 0));
+        input.value = String(value);
+        void saveSettings({ [key]: value });
+      });
     } else {
       input.value = String(settings[key]);
       input.addEventListener('change', () => void saveSettings({ [key]: input.value }));

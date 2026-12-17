@@ -69,6 +69,25 @@
     </section>
 
     <section>
+      <h2>Weinig bekende verkopers</h2>
+      <label>
+        Verkopers met een nieuw account
+        <select data-setting="sellerTrust">
+          <option value="off">niet markeren</option>
+          <option value="flag">waarschuwen (⚠)</option>
+          <option value="hide">verbergen</option>
+        </select>
+      </label>
+      <label>
+        Nieuw account: korter dan
+        <input type="number" min="0" max="120" step="1" class="months" data-setting="trustMinAccountMonths" />
+        maanden
+      </label>
+      <label><input type="checkbox" data-setting="trustNoReviews" /> Ook verkopers zonder ervaringen</label>
+      <p class="muted">Veel gewone verkopers hebben nog geen ervaringen; oplichters gebruiken vaak een nieuw account.</p>
+    </section>
+
+    <section>
       <h2>Eerder gezien</h2>
       <label><input type="checkbox" data-setting="markNewListings" /> "Nieuw" bij advertenties die je nog niet zag</label>
       <label><input type="checkbox" data-setting="showPriceDrops" /> Prijsverlagingen tonen ("was € …")</label>
