@@ -637,6 +637,55 @@ input.months {
   background: var(--orange-tint);
 }
 
+.button.plain {
+  border: 1px solid #d6d3d8;
+  background: #fff;
+  color: var(--ink);
+}
+
+/* Solid orange is too light for white text, so the button uses the darker shade. */
+.button.danger {
+  border: 1px solid var(--orange-text);
+  background: var(--orange-text);
+  color: #fff;
+}
+
+.button.danger:hover {
+  background: #9c3c14;
+}
+
 .button[hidden] {
   display: none;
+}
+
+/* --- Reset --- */
+
+.reset {
+  padding: 0 12px 16px;
+  text-align: center;
+}
+
+.reset-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #f3b79b;
+  border-radius: 12px;
+  background: var(--orange-tint);
+  text-align: left;
+}
+
+.reset-confirm[hidden] {
+  display: none;
+}
+
+.reset-confirm p {
+  margin: 0;
+}
+
+.reset-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }

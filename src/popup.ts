@@ -1,7 +1,7 @@
 import { clearHiddenListings, hiddenListingCount } from './hidden-listings';
 import { clearHistory, historySize } from './history';
 import type { Stats, StatsRequest } from './messages';
-import { loadSettings, saveSettings, type Settings } from './settings';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from './settings';
 
 let settings: Settings;
 
@@ -185,6 +185,30 @@ async function showHistory() {
   };
 }
 
+// --- Back to the defaults ---
+
+function bindReset() {
+  const start = $('reset');
+  const confirm = $('reset-confirm');
+  const show = (asking: boolean) => {
+    start.hidden = asking;
+    confirm.hidden = !asking;
+  };
+  start.addEventListener('click', () => {
+    show(true);
+    $('reset-cancel').focus();
+  });
+  $('reset-cancel').addEventListener('click', () => show(false));
+  $('reset-yes').addEventListener('click', async () => {
+    const keepBlocks = !$<HTMLInputElement>('reset-blocks').checked;
+    await saveSettings({
+      ...DEFAULT_SETTINGS,
+      ...(keepBlocks ? { blockedSellers: settings.blockedSellers, blockedKeywords: settings.blockedKeywords } : {}),
+    });
+    location.reload(); // rebinds every control to the new values
+  });
+}
+
 // --- What the filter did on the current tab ---
 
 async function showStats() {
@@ -228,6 +252,7 @@ void (async () => {
   bindPriceKinds();
   bindKeywords();
   renderSellers();
+  bindReset();
   refresh();
   await Promise.all([showStats(), showHistory(), showHiddenListings()]);
 })();

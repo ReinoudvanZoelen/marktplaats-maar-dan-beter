@@ -209,6 +209,21 @@
       </details>
     </main>
 
+    <footer class="reset">
+      <button type="button" id="reset" class="button subtle">Standaardinstellingen herstellen</button>
+      <div id="reset-confirm" class="reset-confirm" hidden>
+        <p><strong>Alle instellingen terugzetten?</strong> Je geschiedenis en zelf verborgen advertenties blijven bewaard.</p>
+        <label class="inline check">
+          <input type="checkbox" id="reset-blocks" />
+          Ook geblokkeerde verkopers en woorden wissen
+        </label>
+        <div class="reset-actions">
+          <button type="button" id="reset-cancel" class="button plain">Annuleren</button>
+          <button type="button" id="reset-yes" class="button danger">Terugzetten</button>
+        </div>
+      </div>
+    </footer>
+
     <script src="popup.js"></script>
   </body>
 </html>
