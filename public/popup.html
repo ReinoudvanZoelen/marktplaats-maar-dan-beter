@@ -6,109 +6,208 @@
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <header>
-      <h1>Marktplaats Filter</h1>
-      <label class="switch" title="Filter aan/uit">
-        <input type="checkbox" data-setting="enabled" />
-        <span>Aan</span>
+    <header class="top">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z" /></svg>
+        <div>
+          <h1>Marktplaats Filter</h1>
+          <p class="tagline">Minder ruis, betere resultaten</p>
+        </div>
+      </div>
+      <label class="master" title="Alles aan of uit">
+        <input type="checkbox" class="toggle toggle-master" data-setting="enabled" />
+        <span class="master-label">Aan</span>
       </label>
     </header>
 
-    <p id="stats" class="muted"></p>
+    <div id="stats" class="stats">
+      <p class="stats-empty">Laden…</p>
+    </div>
 
-    <section>
-      <h2>Verbergen</h2>
-      <label><input type="checkbox" data-setting="hideTopAds" /> Topadvertenties</label>
-      <label><input type="checkbox" data-setting="hideDagtoppers" /> Dagtoppers</label>
-      <label><input type="checkbox" data-setting="hideAdmarkt" /> Advertenties van webwinkels (Admarkt)</label>
-      <label><input type="checkbox" data-setting="hideWebsiteSellers" /> Verkopers met een eigen website</label>
-      <label><input type="checkbox" data-setting="collapseSellerListings" /> Meerdere advertenties van één verkoper samenvoegen</label>
-      <label><input type="checkbox" data-setting="hideOtherSellerBlocks" /> "Ook van deze adverteerder"</label>
-      <label><input type="checkbox" data-setting="hideBanners" /> Reclamebanners</label>
-      <label><input type="checkbox" data-setting="hideHeaderLinks" /> Links bovenaan (Help en info, Voorwaarden, …)</label>
-      <label><input type="checkbox" data-setting="hideFooter" /> Footer en categorielinks onderaan</label>
-      <p class="muted">
-        <span id="hidden-listings"></span>
-        <button type="button" id="clear-hidden-listings" class="link" hidden>Alle weer tonen</button>
-      </p>
-    </section>
+    <main id="groups">
+      <details class="group" data-group="filters" open>
+        <summary>
+          <span class="icon"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z" /></svg></span>
+          <span class="group-title">Advertenties verbergen<span class="group-hint">Reclame en webwinkels</span></span>
+          <span class="count"></span>
+        </summary>
+        <label class="row">
+          <span class="text"><span class="title">Topadvertenties</span><span class="hint">Betaalde advertenties die bovenaan staan.</span></span>
+          <input type="checkbox" class="toggle" data-setting="hideTopAds" />
+        </label>
+        <label class="row">
+          <span class="text"><span class="title">Dagtoppers</span><span class="hint">Advertenties die een dag lang extra opvallen.</span></span>
+          <input type="checkbox" class="toggle" data-setting="hideDagtoppers" />
+        </label>
+        <label class="row">
+          <span class="text"><span class="title">Webwinkels</span><span class="hint">Advertenties van Admarkt, met een link naar een webshop.</span></span>
+          <input type="checkbox" class="toggle" data-setting="hideAdmarkt" />
+        </label>
+        <label class="row">
+          <span class="text"><span class="title">Verkopers met een website</span><span class="hint">Meestal handelaren in plaats van particulieren.</span></span>
+          <input type="checkbox" class="toggle" data-setting="hideWebsiteSellers" />
+        </label>
+        <div class="row stacked">
+          <span class="text"><span class="title">Zonder vaste prijs</span><span class="hint">Kies welke prijzen je niet wilt zien.</span></span>
+          <div class="chips">
+            <label class="chip"><input type="checkbox" data-price-kind="FAST_BID" />Bieden</label>
+            <label class="chip"><input type="checkbox" data-price-kind="RESERVED" />Gereserveerd</label>
+            <label class="chip"><input type="checkbox" data-price-kind="SEE_DESCRIPTION" />Zie omschrijving</label>
+            <label class="chip"><input type="checkbox" data-price-kind="ON_REQUEST" />Op aanvraag</label>
+            <label class="chip"><input type="checkbox" data-price-kind="NOTK" />N.o.t.k.</label>
+            <label class="chip"><input type="checkbox" data-price-kind="FREE" />Gratis</label>
+          </div>
+        </div>
+        <div class="row stacked">
+          <span class="text"><span class="title">Woorden blokkeren</span><span class="hint">Verbergt advertenties met dit woord in de titel of omschrijving. Enter om toe te voegen.</span></span>
+          <div class="tags" id="keywords">
+            <input type="text" id="keyword-input" placeholder="Woord toevoegen…" spellcheck="false" aria-label="Woord toevoegen" />
+          </div>
+        </div>
+      </details>
 
-    <section>
-      <h2>Zonder vaste prijs verbergen</h2>
-      <div class="columns">
-        <label><input type="checkbox" data-price-kind="FAST_BID" /> Bieden</label>
-        <label><input type="checkbox" data-price-kind="RESERVED" /> Gereserveerd</label>
-        <label><input type="checkbox" data-price-kind="SEE_DESCRIPTION" /> Zie omschrijving</label>
-        <label><input type="checkbox" data-price-kind="ON_REQUEST" /> Op aanvraag</label>
-        <label><input type="checkbox" data-price-kind="NOTK" /> N.o.t.k.</label>
-        <label><input type="checkbox" data-price-kind="FREE" /> Gratis</label>
-      </div>
-    </section>
+      <details class="group" data-group="sellers">
+        <summary>
+          <span class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" /></svg></span>
+          <span class="group-title">Verkopers<span class="group-hint">Info, waarschuwingen en blokkades</span></span>
+          <span class="count"></span>
+        </summary>
+        <label class="row">
+          <span class="text"><span class="title">Verkopersinfo tonen</span><span class="hint">Hoe lang actief, beoordeling en aantal ervaringen bij elk resultaat.</span></span>
+          <input type="checkbox" class="toggle" data-setting="showSellerInfo" />
+        </label>
+        <label class="row">
+          <span class="text"><span class="title">Advertenties per verkoper samenvoegen</span><span class="hint">Heeft een verkoper 3 of meer advertenties op een pagina, dan zie je de eerste en klap je de rest uit.</span></span>
+          <input type="checkbox" class="toggle" data-setting="collapseSellerListings" />
+        </label>
+        <div class="row stacked warn">
+          <span class="text"><span class="title">Nieuwe accounts</span><span class="hint">Oplichters gebruiken vaak een net aangemaakt account.</span></span>
+          <div class="segmented" role="radiogroup" aria-label="Nieuwe accounts">
+            <label><input type="radio" name="sellerTrust" value="off" data-setting="sellerTrust" />Negeren</label>
+            <label><input type="radio" name="sellerTrust" value="flag" data-setting="sellerTrust" />⚠ Waarschuwen</label>
+            <label><input type="radio" name="sellerTrust" value="hide" data-setting="sellerTrust" />Verbergen</label>
+          </div>
+          <div class="sub" data-depends="sellerTrust">
+            <label class="inline">
+              Nieuw is korter dan
+              <input type="number" min="0" max="120" step="1" class="months" data-setting="trustMinAccountMonths" />
+              maanden actief
+            </label>
+            <label class="inline check">
+              <input type="checkbox" data-setting="trustNoReviews" />
+              Ook verkopers zonder ervaringen
+            </label>
+          </div>
+        </div>
+        <div class="row stacked">
+          <span class="text"><span class="title">Geblokkeerd <span id="seller-count" class="badge"></span></span><span class="hint">Blokkeer een verkoper met 🚫 naast de naam in de zoekresultaten.</span></span>
+          <ul id="sellers" class="list"></ul>
+        </div>
+      </details>
 
-    <section>
-      <h2>Weergave</h2>
-      <label><input type="checkbox" data-setting="skipEmptyPages" /> Pagina's met alleen verborgen resultaten overslaan</label>
-      <label><input type="checkbox" data-setting="showSellerInfo" /> Verkopersinfo (jaren actief, ervaringen)</label>
-      <label><input type="checkbox" data-setting="showSummary" /> Overzicht van wat verborgen is (boven de filters)</label>
-      <label><input type="checkbox" data-setting="expandableListings" /> Knop "Meer" voor volledige beschrijving</label>
-      <label><input type="checkbox" data-setting="groupCategories" /> Categorieën in groepen</label>
-      <label><input type="checkbox" data-setting="categorySuggestions" /> Categorieën voorstellen in het zoekveld</label>
-      <label><input type="checkbox" data-setting="cityRoutes" /> Klik op plaats: route in Google Maps</label>
-      <label class="indent">
-        Vertrek vanaf
-        <input type="text" data-setting="routeOrigin" placeholder="huidige locatie" spellcheck="false" />
-      </label>
-      <label><input type="checkbox" data-setting="compactLayout" /> Compacte lijst</label>
-      <label>
-        Verborgen resultaten
-        <select data-setting="hiddenStyle">
-          <option value="collapse">als regel tonen</option>
-          <option value="remove">helemaal weghalen</option>
-        </select>
-      </label>
-    </section>
+      <details class="group" data-group="seen">
+        <summary>
+          <span class="icon"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg></span>
+          <span class="group-title">Eerder gezien<span class="group-hint">Nieuw en prijsverlagingen</span></span>
+          <span class="count"></span>
+        </summary>
+        <label class="row">
+          <span class="text"><span class="title">Nieuwe advertenties markeren</span><span class="hint"><span class="pill lime">Nieuw</span> bij wat je bij een vorig bezoek nog niet zag.</span></span>
+          <input type="checkbox" class="toggle" data-setting="markNewListings" />
+        </label>
+        <label class="row">
+          <span class="text"><span class="title">Prijsverlagingen tonen</span><span class="hint"><span class="pill orange">↓ was € 450</span> als de prijs is gezakt sinds je hem zag.</span></span>
+          <input type="checkbox" class="toggle" data-setting="showPriceDrops" />
+        </label>
+        <label class="row">
+          <span class="text"><span class="title">Eerder gezien vervagen</span><span class="hint">Zo valt nieuw aanbod meer op.</span></span>
+          <input type="checkbox" class="toggle" data-setting="dimSeenListings" />
+        </label>
+        <div class="row footer-row">
+          <span class="hint" id="history-size"></span>
+          <button type="button" id="clear-history" class="button subtle">Geschiedenis wissen</button>
+        </div>
+      </details>
 
-    <section>
-      <h2>Weinig bekende verkopers</h2>
-      <label>
-        Verkopers met een nieuw account
-        <select data-setting="sellerTrust">
-          <option value="off">niet markeren</option>
-          <option value="flag">waarschuwen (⚠)</option>
-          <option value="hide">verbergen</option>
-        </select>
-      </label>
-      <label>
-        Nieuw account: korter dan
-        <input type="number" min="0" max="120" step="1" class="months" data-setting="trustMinAccountMonths" />
-        maanden
-      </label>
-      <label><input type="checkbox" data-setting="trustNoReviews" /> Ook verkopers zonder ervaringen</label>
-      <p class="muted">Veel gewone verkopers hebben nog geen ervaringen; oplichters gebruiken vaak een nieuw account.</p>
-    </section>
+      <details class="group" data-group="search">
+        <summary>
+          <span class="icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg></span>
+          <span class="group-title">Zoeken en navigeren<span class="group-hint">Sneller vinden wat je zoekt</span></span>
+          <span class="count"></span>
+        </summary>
+        <label class="row">
+          <span class="text"><span class="title">Lege pagina's overslaan</span><span class="hint">Is alles op een pagina verborgen, dan ga je meteen naar de eerste pagina met resultaten.</span></span>
+          <input type="checkbox" class="toggle" data-setting="skipEmptyPages" />
+        </label>
+        <label class="row">
+          <span class="text"><span class="title">Categorieën voorstellen</span><span class="hint">Typ "skateboard" en ga direct naar de categorie Skateboarden.</span></span>
+          <input type="checkbox" class="toggle" data-setting="categorySuggestions" />
+        </label>
+        <label class="row">
+          <span class="text"><span class="title">Categorieën in groepen</span><span class="hint">Het menu "Alle categorieën" geordend in Vervoer, Wonen en tuin, Elektronica, …</span></span>
+          <input type="checkbox" class="toggle" data-setting="groupCategories" />
+        </label>
+        <div class="row stacked">
+          <label class="row inner">
+            <span class="text"><span class="title">Route naar de plaats</span><span class="hint">Klik op een plaatsnaam voor de route in Google Maps.</span></span>
+            <input type="checkbox" class="toggle" data-setting="cityRoutes" />
+          </label>
+          <div class="sub" data-depends="cityRoutes">
+            <label class="field">
+              <span>Vertrekadres</span>
+              <input type="text" data-setting="routeOrigin" placeholder="Je huidige locatie" spellcheck="false" />
+            </label>
+          </div>
+        </div>
+      </details>
 
-    <section>
-      <h2>Eerder gezien</h2>
-      <label><input type="checkbox" data-setting="markNewListings" /> "Nieuw" bij advertenties die je nog niet zag</label>
-      <label><input type="checkbox" data-setting="showPriceDrops" /> Prijsverlagingen tonen ("was € …")</label>
-      <label><input type="checkbox" data-setting="dimSeenListings" /> Eerder geziene advertenties vervagen</label>
-      <p class="muted">
-        <span id="history-size"></span>
-        <button type="button" id="clear-history" class="link">Wissen</button>
-      </p>
-    </section>
-
-    <section>
-      <h2>Woorden blokkeren</h2>
-      <p class="muted">Eén per regel; zoekt in titel en beschrijving.</p>
-      <textarea id="keywords" rows="4" spellcheck="false"></textarea>
-    </section>
-
-    <section>
-      <h2>Geblokkeerde verkopers <span id="seller-count" class="muted"></span></h2>
-      <p class="muted">Blokkeer een verkoper met 🚫 naast de naam in de zoekresultaten.</p>
-      <ul id="sellers"></ul>
-    </section>
+      <details class="group" data-group="page">
+        <summary>
+          <span class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 9h18M9 9v11" /></svg></span>
+          <span class="group-title">Pagina opruimen<span class="group-hint">Opmaak en wat je niet nodig hebt</span></span>
+          <span class="count"></span>
+        </summary>
+        <label class="row">
+          <span class="text"><span class="title">Reclamebanners</span><span class="hint">Verbergt banners tussen en naast de resultaten.</span></span>
+          <input type="checkbox" class="toggle" data-setting="hideBanners" />
+        </label>
+        <label class="row">
+          <span class="text"><span class="title">"Ook van deze adverteerder"</span><span class="hint">Verbergt de stroken met meer aanbod van een handelaar.</span></span>
+          <input type="checkbox" class="toggle" data-setting="hideOtherSellerBlocks" />
+        </label>
+        <label class="row">
+          <span class="text"><span class="title">Links bovenaan</span><span class="hint">Help en info, Voorwaarden, Veiligheidscentrum.</span></span>
+          <input type="checkbox" class="toggle" data-setting="hideHeaderLinks" />
+        </label>
+        <label class="row">
+          <span class="text"><span class="title">Footer</span><span class="hint">De footer en de categorielinks onderaan.</span></span>
+          <input type="checkbox" class="toggle" data-setting="hideFooter" />
+        </label>
+        <label class="row">
+          <span class="text"><span class="title">Overzicht van verborgen</span><span class="hint">Boven de filters: wat er verborgen is en waarom.</span></span>
+          <input type="checkbox" class="toggle" data-setting="showSummary" />
+        </label>
+        <label class="row">
+          <span class="text"><span class="title">Knop "Meer"</span><span class="hint">Volledige omschrijving, kenmerken en biedingen zonder de advertentie te openen.</span></span>
+          <input type="checkbox" class="toggle" data-setting="expandableListings" />
+        </label>
+        <label class="row">
+          <span class="text"><span class="title">Compacte lijst</span><span class="hint">Kleinere advertenties, zodat je er meer tegelijk ziet.</span></span>
+          <input type="checkbox" class="toggle" data-setting="compactLayout" />
+        </label>
+        <div class="row stacked">
+          <span class="text"><span class="title">Verborgen advertenties</span><span class="hint">Een regel laat zien wat er weg is; klik erop om de advertentie toch te zien.</span></span>
+          <div class="segmented" role="radiogroup" aria-label="Verborgen advertenties">
+            <label><input type="radio" name="hiddenStyle" value="collapse" data-setting="hiddenStyle" />Als regel tonen</label>
+            <label><input type="radio" name="hiddenStyle" value="remove" data-setting="hiddenStyle" />Helemaal weg</label>
+          </div>
+        </div>
+        <div class="row footer-row">
+          <span class="hint" id="hidden-listings"></span>
+          <button type="button" id="clear-hidden-listings" class="button subtle" hidden>Alle weer tonen</button>
+        </div>
+      </details>
+    </main>
 
     <script src="popup.js"></script>
   </body>

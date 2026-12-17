@@ -5,22 +5,42 @@ import { loadSettings, saveSettings, type Settings } from './settings';
 
 let settings: Settings;
 
+const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?: string) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+async function save(patch: Partial<Settings>) {
+  Object.assign(settings, patch);
+  refresh();
+  await saveSettings(patch);
+}
+
+// --- Plain settings: toggles, radio groups, number and text fields ---
+
 function bindSettingInputs() {
-  for (const input of document.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-setting]')) {
+  for (const input of document.querySelectorAll<HTMLInputElement>('input[data-setting]')) {
     const key = input.dataset.setting as keyof Settings;
-    if (input instanceof HTMLInputElement && input.type === 'checkbox') {
+    if (input.type === 'checkbox') {
       input.checked = settings[key] as boolean;
-      input.addEventListener('change', () => void saveSettings({ [key]: input.checked }));
-    } else if (input instanceof HTMLInputElement && input.type === 'number') {
+      input.addEventListener('change', () => void save({ [key]: input.checked }));
+    } else if (input.type === 'radio') {
+      input.checked = settings[key] === input.value;
+      input.addEventListener('change', () => input.checked && void save({ [key]: input.value }));
+    } else if (input.type === 'number') {
       input.value = String(settings[key]);
       input.addEventListener('change', () => {
         const value = Math.max(0, Math.round(Number(input.value) || 0));
         input.value = String(value);
-        void saveSettings({ [key]: value });
+        void save({ [key]: value });
       });
     } else {
       input.value = String(settings[key]);
-      input.addEventListener('change', () => void saveSettings({ [key]: input.value }));
+      input.addEventListener('change', () => void save({ [key]: input.value }));
     }
   }
 }
@@ -30,57 +50,120 @@ function bindPriceKinds() {
   for (const box of boxes) {
     box.checked = settings.hiddenPriceKinds.includes(box.dataset.priceKind!);
     box.addEventListener('change', () => {
-      const hiddenPriceKinds = boxes.filter((b) => b.checked).map((b) => b.dataset.priceKind!);
-      void saveSettings({ hiddenPriceKinds });
+      void save({ hiddenPriceKinds: boxes.filter((b) => b.checked).map((b) => b.dataset.priceKind!) });
     });
   }
 }
 
-function bindKeywords() {
-  const textarea = document.getElementById('keywords') as HTMLTextAreaElement;
-  textarea.value = settings.blockedKeywords.join('\n');
-  let timer: number | undefined;
-  textarea.addEventListener('input', () => {
-    clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      const blockedKeywords = textarea.value
-        .split('\n')
-        .map((k) => k.trim())
-        .filter(Boolean);
-      void saveSettings({ blockedKeywords });
-    }, 400);
+/** Dims sub-settings whose parent is off, counts what is on per group, greys out everything when off. */
+function refresh() {
+  const enabled: Record<string, boolean> = {
+    cityRoutes: settings.cityRoutes,
+    sellerTrust: settings.sellerTrust !== 'off',
+  };
+  for (const sub of document.querySelectorAll<HTMLElement>('[data-depends]')) {
+    sub.classList.toggle('disabled', !enabled[sub.dataset.depends!]);
+  }
+  for (const group of document.querySelectorAll<HTMLElement>('.group')) {
+    const on = group.querySelectorAll('input.toggle:checked, .chip input:checked').length;
+    group.querySelector('.count')!.textContent = on ? `${on} aan` : '';
+  }
+  document.body.classList.toggle('off', !settings.enabled);
+  document.querySelector('.master-label')!.textContent = settings.enabled ? 'Aan' : 'Uit';
+}
+
+/** Remembers which groups the user opened, for the next time the popup opens. */
+function bindGroups() {
+  const key = 'mpf-open-groups';
+  const stored = localStorage.getItem(key);
+  const open = new Set<string>(stored ? JSON.parse(stored) : ['filters']);
+  for (const group of document.querySelectorAll<HTMLDetailsElement>('.group')) {
+    group.open = open.has(group.dataset.group!);
+    group.addEventListener('toggle', () => {
+      if (group.open) open.add(group.dataset.group!);
+      else open.delete(group.dataset.group!);
+      localStorage.setItem(key, JSON.stringify([...open]));
+    });
+  }
+}
+
+// --- Lists: blocked words and sellers ---
+
+function removeButton(label: string, onClick: () => void) {
+  const button = el('button', '', '✕');
+  button.type = 'button';
+  button.title = label;
+  button.setAttribute('aria-label', label);
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+function renderKeywords() {
+  const input = $<HTMLInputElement>('keyword-input');
+  const tags = settings.blockedKeywords.map((word) => {
+    const tag = el('span', 'tag', word);
+    tag.append(
+      removeButton(`"${word}" niet meer blokkeren`, () => {
+        void save({ blockedKeywords: settings.blockedKeywords.filter((w) => w !== word) }).then(renderKeywords);
+      }),
+    );
+    return tag;
   });
+  $('keywords').replaceChildren(...tags, input);
+}
+
+function bindKeywords() {
+  const box = $('keywords');
+  const input = $<HTMLInputElement>('keyword-input');
+  const update = (blockedKeywords: string[]) =>
+    void save({ blockedKeywords }).then(() => {
+      renderKeywords();
+      input.focus();
+    });
+  box.addEventListener('click', (event) => {
+    if (event.target === box) input.focus();
+  });
+  input.addEventListener('keydown', (event) => {
+    const word = input.value.trim();
+    if ((event.key === 'Enter' || event.key === ',') && word) {
+      event.preventDefault();
+      input.value = '';
+      const lower = word.toLocaleLowerCase('nl');
+      if (!settings.blockedKeywords.some((w) => w.toLocaleLowerCase('nl') === lower)) {
+        update([...settings.blockedKeywords, word]);
+      }
+    } else if (event.key === 'Backspace' && !input.value && settings.blockedKeywords.length) {
+      update(settings.blockedKeywords.slice(0, -1));
+    }
+  });
+  renderKeywords();
 }
 
 function renderSellers() {
-  const list = document.getElementById('sellers')!;
-  document.getElementById('seller-count')!.textContent = `(${settings.blockedSellers.length})`;
-  list.replaceChildren(
+  $('seller-count').textContent = String(settings.blockedSellers.length);
+  $('sellers').replaceChildren(
     ...settings.blockedSellers
       .slice()
       .sort((a, b) => a.name.localeCompare(b.name, 'nl'))
       .map((seller) => {
-        const li = document.createElement('li');
-        const name = document.createElement('span');
-        name.textContent = seller.name;
-        const remove = document.createElement('button');
-        remove.textContent = 'Deblokkeren';
-        remove.addEventListener('click', async () => {
-          settings.blockedSellers = settings.blockedSellers.filter((s) => s !== seller);
-          await saveSettings({ blockedSellers: settings.blockedSellers });
-          renderSellers();
-        });
-        li.append(name, remove);
+        const li = el('li');
+        li.append(
+          el('span', '', seller.name),
+          removeButton(`${seller.name} deblokkeren`, () => {
+            void save({ blockedSellers: settings.blockedSellers.filter((s) => s !== seller) }).then(renderSellers);
+          }),
+        );
         return li;
       }),
   );
 }
 
+// --- Stored data: hidden listings and history ---
+
 async function showHiddenListings() {
   const count = await hiddenListingCount();
-  const text = document.getElementById('hidden-listings')!;
-  const button = document.getElementById('clear-hidden-listings')!;
-  text.textContent = count
+  const button = $('clear-hidden-listings');
+  $('hidden-listings').textContent = count
     ? `${count} ${count === 1 ? 'advertentie' : 'advertenties'} zelf verborgen met ✕.`
     : 'Verberg één advertentie met ✕ naast de verkoper.';
   button.hidden = !count;
@@ -92,47 +175,59 @@ async function showHiddenListings() {
 
 async function showHistory() {
   const size = await historySize();
-  document.getElementById('history-size')!.textContent =
-    size ? `${size} advertenties onthouden (90 dagen).` : 'Nog niets onthouden.';
+  const button = $('clear-history');
+  $('history-size').textContent = size ? `${size} advertenties onthouden, 90 dagen lang.` : 'Nog niets onthouden.';
+  button.hidden = !size;
+  button.onclick = async () => {
+    await clearHistory();
+    button.hidden = true;
+    $('history-size').textContent = 'Gewist. Herlaad open Marktplaats-tabbladen.';
+  };
 }
 
-function bindClearHistory() {
-  document.getElementById('clear-history')!.addEventListener('click', async () => {
-    await clearHistory();
-    document.getElementById('history-size')!.textContent = 'Gewist. Herlaad open Marktplaats-tabbladen.';
-  });
-}
+// --- What the filter did on the current tab ---
 
 async function showStats() {
-  const el = document.getElementById('stats')!;
+  const box = $('stats');
+  const message = (text: string) => box.replaceChildren(el('p', 'stats-empty', text));
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id || !tab.url?.startsWith('https://www.marktplaats.nl/')) {
-    el.textContent = 'Open een zoekpagina op marktplaats.nl.';
+    message('Open een zoekpagina op marktplaats.nl om te zien wat er gefilterd wordt.');
     return;
   }
+  let stats: Stats;
   try {
-    const stats: Stats = await chrome.tabs.sendMessage(tab.id, { type: 'getStats' } satisfies StatsRequest);
-    const details = Object.entries(stats.reasons)
-      .map(([reason, count]) => `${count}× ${reason}`)
-      .join(', ');
-    const extra = [
-      stats.newCount ? `${stats.newCount} nieuw` : '',
-      stats.priceDrops ? `${stats.priceDrops} in prijs verlaagd` : '',
-    ].filter(Boolean);
-    el.textContent =
-      `${stats.hidden} van ${stats.total} resultaten verborgen${details ? `: ${details}` : ''}.` +
-      (extra.length ? ` ${extra.join(', ')}.` : '');
+    stats = await chrome.tabs.sendMessage(tab.id, { type: 'getStats' } satisfies StatsRequest);
   } catch {
-    el.textContent = 'Herlaad de pagina om het filter te activeren.';
+    message('Herlaad de pagina om het filter te activeren.');
+    return;
   }
+  if (!stats.total) {
+    message('Geen zoekresultaten op deze pagina.');
+    return;
+  }
+
+  const main = el('p', 'stats-main');
+  main.append(
+    el('span', 'stats-number', String(stats.hidden)),
+    el('span', 'stats-of', `van ${stats.total} advertenties verborgen op deze pagina`),
+  );
+  const chips = el('div', 'stats-chips');
+  for (const [reason, count] of Object.entries(stats.reasons).sort((a, b) => b[1] - a[1])) {
+    chips.append(el('span', 'pill blue', `${reason} ${count}`));
+  }
+  if (stats.newCount) chips.append(el('span', 'pill lime', `${stats.newCount} nieuw`));
+  if (stats.priceDrops) chips.append(el('span', 'pill orange', `↓ ${stats.priceDrops} goedkoper`));
+  box.replaceChildren(main, ...(chips.childElementCount ? [chips] : []));
 }
 
 void (async () => {
   settings = await loadSettings();
+  bindGroups();
   bindSettingInputs();
   bindPriceKinds();
   bindKeywords();
   renderSellers();
-  bindClearHistory();
+  refresh();
   await Promise.all([showStats(), showHistory(), showHiddenListings()]);
 })();
