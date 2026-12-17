@@ -1,51 +1,61 @@
 # Marktplaats Filter
 
-Chrome/Edge extension (Manifest V3, TypeScript) that cleans up search results on marktplaats.nl:
+Extensie voor Chrome en Edge (Manifest V3, TypeScript) die de zoekresultaten op marktplaats.nl opruimt:
 
-- hide top ads ("Topadvertentie"), Admarkt webshop ads, Dagtoppers, sellers with a website
-- block sellers with the 🚫 button next to their name (stored by seller id)
-- block keywords in title/description
-- hide listings without a fixed price, per kind: Bieden, Gereserveerd, Zie omschrijving, Op aanvraag, N.o.t.k., Gratis
-- click a city for a Google Maps route there (from your location, or a start address set in the popup)
-- category menus (the "Alle categorieën" foldout and the search-bar dropdown) in groups: Vervoer, Wonen en tuin, Elektronica, ... (subcategory lists on category pages stay as they are)
-- ⚠ warning (or hiding) for sellers with a new account, younger than 6 months by default, and optionally sellers without reviews
-- a seller's extra ads on a page (3 or more) fold under the first one, with "▾ 5 meer van deze verkoper" to open them
-- ✕ next to the seller hides a single listing (with undo); the popup shows how many and can bring them all back
-- "Nieuw" on listings you had not seen on an earlier visit, and "was € 450" when a price went down since you last saw it; optionally fade listings seen before. Remembered locally for 90 days, cleared from the popup
-- matching categories above the search suggestions, e.g. "skateboard" links to Sport en Fitness › Skateboarden (category list fetched once a week)
-- hide the Help en info / Voorwaarden / Veiligheidscentrum links in the header, and the footer, footer category links and bottom banner
-- a summary above the search filters: what was hidden and why, with a button to show it all
-- "Meer" on each result loads the listing page and shows the full description, specs ("Kenmerken"), highest bid, views and date
-- hide banners and "Ook van deze adverteerder" strips, optional compact list
-- seller info next to each result: years active, rating and number of reviews (cached a week per seller)
-- works in list view and photo view
-- skips pages where everything is hidden: looks ahead with the site's search API and jumps to the first page with visible results
-- hidden results collapse to a one-line label you can click to show them
+- verberg topadvertenties, webwinkeladvertenties (Admarkt), dagtoppers en verkopers met een website
+- blokkeer verkopers met de 🚫-knop naast hun naam (onthouden op verkoper-id)
+- blokkeer trefwoorden in titel of omschrijving
+- verberg advertenties zonder vaste prijs, per soort: Bieden, Gereserveerd, Zie omschrijving, Op aanvraag, N.o.t.k., Gratis
+- klik op een plaatsnaam voor een route in Google Maps (vanaf je huidige locatie, of vanaf een startadres uit de instellingen)
+- categoriemenu's (het uitklapmenu "Alle categorieën" en de keuzelijst in de zoekbalk) in groepen: Vervoer, Wonen en tuin, Elektronica, ... (subcategorieën op categoriepagina's blijven zoals ze zijn)
+- ⚠ waarschuwing (of verbergen) bij verkopers met een nieuw account, standaard jonger dan 6 maanden, en eventueel bij verkopers zonder ervaringen
+- extra advertenties van dezelfde verkoper op een pagina (3 of meer) klappen in onder de eerste, met "▾ 5 meer van deze verkoper" om ze te tonen
+- ✕ naast de verkoper verbergt één advertentie (met ongedaan maken); de instellingen tonen hoeveel het er zijn en kunnen ze allemaal terughalen
+- "Nieuw" bij advertenties die je bij een vorig bezoek nog niet zag, en "was € 450" als de prijs sindsdien is verlaagd; eerder geziene advertenties kunnen vervagen. Wordt 90 dagen lokaal onthouden en is te wissen in de instellingen
+- passende categorieën boven de zoeksuggesties, bijvoorbeeld "skateboard" linkt naar Sport en Fitness › Skateboarden (de categorielijst wordt eens per week opgehaald)
+- verberg de links Help en info / Voorwaarden / Veiligheidscentrum bovenaan, en de footer, de categorielinks onderaan en de banner onderaan
+- een samenvatting boven de zoekfilters: wat er verborgen is en waarom, met een knop om alles te tonen
+- "Meer" bij elk resultaat laadt de advertentie en toont de volledige omschrijving, de kenmerken, het hoogste bod, het aantal keer bekeken en de datum
+- verberg banners en de strook "Ook van deze adverteerder", optioneel een compacte lijst
+- verkopersinfo bij elk resultaat: hoe lang actief, beoordeling en aantal ervaringen (per verkoper een week bewaard)
+- werkt in de lijstweergave en de fotoweergave
+- slaat pagina's over waarop alles verborgen is: kijkt vooruit via de zoek-API van de site en springt naar de eerste pagina met zichtbare resultaten
+- verborgen resultaten klappen in tot een regel van één zin; klik erop om ze toch te tonen
 
-## Develop
+## Ontwikkelen
 
 ```
 npm install
-npm run watch      # rebuilds dist/ on every change
-npm test           # filter logic against a saved search page
+npm run watch      # bouwt dist/ opnieuw bij elke wijziging
+npm test           # tests, onder andere op opgeslagen pagina's van de site
 npm run typecheck
 ```
 
-Load it: `chrome://extensions` (or `edge://extensions`) → Developer mode → **Load unpacked** → pick `dist/`.
-After a rebuild, click the reload icon on the extension card and refresh the Marktplaats tab.
+Laden: `chrome://extensions` (of `edge://extensions`) → Ontwikkelaarsmodus → **Uitgepakte extensie laden** → kies `dist/`.
+Klik na het opnieuw bouwen op het herlaadicoon van de extensie en ververs het tabblad met Marktplaats.
 
-`npm run zip` builds a zip for the Chrome Web Store / Edge Add-ons.
+`npm run zip` maakt een zip voor de Chrome Web Store of Edge Add-ons.
 
-## How it works
+## Hoe het werkt
 
-| File | Role |
+| Bestand | Rol |
 | --- | --- |
-| `src/page-hook.ts` | Runs in the page's own JS world; forwards `/lrp/api/search` responses (client-side paging/filtering) to the content script. |
-| `src/content.ts` | Reads `__NEXT_DATA__` and the forwarded JSON for seller ids, marks `li.hz-Listing` elements, adds block buttons. |
-| `src/listings.ts` | Pure logic: extract listing data, read a listing from the DOM, decide whether to hide it. |
-| `src/popup.ts` | Settings popup (also the options page); settings live in `chrome.storage.sync`. |
-| `public/content.css` | Hiding, collapsed labels and layout tweaks. |
+| `src/page-hook.ts` | Draait in de JavaScript-omgeving van de pagina zelf; stuurt antwoorden van `/lrp/api/search` (bladeren en filteren zonder herladen) door naar het content script. |
+| `src/content.ts` | Houdt de toestand van het tabblad bij en koppelt alles aan elkaar: leest `__NEXT_DATA__` en de doorgestuurde JSON, laadt instellingen en geschiedenis. |
+| `src/listing-pass.ts` | Eén ronde over alle advertenties: verbergen, inklappen per verkoper, tellen. |
+| `src/decorations.ts` | Alles wat de extensie aan een advertentie toevoegt: verkopersregel, knoppen, plaatsnaam-link, labels. |
+| `src/click-handler.ts` | Zet klikken op die toevoegingen om in acties, zonder dat de advertentie zelf opent. |
+| `src/listings.ts` | Advertentiegegevens uit JSON en uit de pagina lezen, en bepalen of een advertentie verborgen wordt. |
+| `src/popup.ts` | De instellingen (ook de optiepagina); instellingen staan in `chrome.storage.sync`. |
+| `public/content.css` | Verbergen, ingeklapte regels en opmaak. |
 
-The site uses CSS modules (`ListingTitle_hz-Listing-title-new__nbyD0`), so selectors match the stable
-`hz-Listing-…` part. When Marktplaats changes its markup, refresh `test/fixtures/search-fiets.html`
-and run the tests.
+De site gebruikt CSS-modules (`ListingTitle_hz-Listing-title-new__nbyD0`), dus selectors gebruiken alleen het
+vaste deel `hz-Listing-…`. Verandert Marktplaats de opmaak, sla dan `test/fixtures/search-fiets.html` opnieuw op
+en draai de tests.
+
+De opgeslagen pagina's in `test/fixtures/` zijn geanonimiseerd: namen en nummers van verkopers en bieders en
+telefoonnummers zijn vervangen. Doe dat ook met een nieuw opgeslagen pagina voordat je hem commit:
+
+```
+python scripts/scrub-fixtures.py test/fixtures
+```
