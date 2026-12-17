@@ -21,6 +21,12 @@ export interface Settings {
   hideBanners: boolean;
   /** The help/terms/safety links at the top of every page. */
   hideHeaderLinks: boolean;
+  /** Site footer, footer category links and the banner above them. */
+  hideFooter: boolean;
+  /** Show a summary of what was hidden above the search filters. */
+  showSummary: boolean;
+  /** A "Meer" button per listing that loads the full description, specs and bids. */
+  expandableListings: boolean;
   /** PRICE_KINDS keys (listings.ts) to hide, e.g. "Bieden" or "Zie omschrijving". */
   hiddenPriceKinds: string[];
   /** Show the category menus in groups (Vervoer, Wonen en tuin, ...). */
@@ -48,6 +54,9 @@ export const DEFAULT_SETTINGS: Settings = {
   hideOtherSellerBlocks: true,
   hideBanners: true,
   hideHeaderLinks: true,
+  hideFooter: true,
+  showSummary: true,
+  expandableListings: true,
   hiddenPriceKinds: [],
   groupCategories: true,
   cityRoutes: true,

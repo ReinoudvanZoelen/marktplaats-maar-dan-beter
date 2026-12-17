@@ -1,5 +1,7 @@
 import { checkForEmptyPage } from './auto-skip';
 import { categoryCss, labelCategoryMenus } from './categories';
+import { removeExpand, renderExpand } from './details-panel';
+import { ListingDetailsStore } from './listing-details';
 import {
   extractListingData,
   hideReason,
@@ -13,6 +15,7 @@ import {
 import { LISTINGS_MESSAGE, type Stats, type StatsRequest } from './messages';
 import { routeUrl } from './route';
 import { formatSellerInfo, SellerInfoStore } from './seller-info';
+import { renderSummary } from './summary';
 import { addBlockedSeller, DEFAULT_SETTINGS, loadSettings, onSettingsChanged, saveSettings, type Settings } from './settings';
 
 const listingData = new Map<string, ListingData>();
@@ -21,6 +24,11 @@ const revealed = new Set<string>();
 let settings: Settings = DEFAULT_SETTINGS;
 let stats: Stats = { total: 0, hidden: 0, reasons: {} };
 const sellerInfo = new SellerInfoStore(() => scheduleProcess());
+const listingDetails = new ListingDetailsStore(() => scheduleProcess());
+/** Listing urls the user expanded with "Meer". */
+const expanded = new Set<string>();
+/** The summary's "show hidden listings" button. */
+let showingAll = false;
 /** The site's last search API request, reused by auto-skip to look ahead. */
 let lastSearchUrl: string | undefined;
 
@@ -33,6 +41,7 @@ function applyRootClasses() {
   root.toggle('mpf-hide-banners', on && settings.hideBanners);
   root.toggle('mpf-hide-other-sellers', on && settings.hideOtherSellerBlocks);
   root.toggle('mpf-hide-header-links', on && settings.hideHeaderLinks);
+  root.toggle('mpf-hide-footer', on && settings.hideFooter);
   root.toggle('mpf-city-routes', on && settings.cityRoutes);
   root.toggle('mpf-group-categories', on && settings.groupCategories);
   root.toggle('mpf-compact', on && settings.compactLayout);
@@ -49,7 +58,7 @@ function process() {
   for (const li of document.querySelectorAll<HTMLElement>(LISTING_SELECTOR)) {
     const listing = readListing(li, listingData);
     const reason = hideReason(listing, settings);
-    const isRevealed = listing.itemId !== undefined && revealed.has(listing.itemId);
+    const isRevealed = showingAll || (listing.itemId !== undefined && revealed.has(listing.itemId));
 
     next.total++;
     if (reason) {
@@ -68,6 +77,7 @@ function process() {
     if (reason === null || isRevealed) shown++;
   }
   stats = next;
+  renderSummary({ stats, settings, showingAll });
   checkForEmptyPage(next.total, shown, itemIds.join(','), {
     enabled: settings.enabled && settings.skipEmptyPages,
     searchUrl: lastSearchUrl,
@@ -104,6 +114,13 @@ function decorate(li: Element, listing: Listing, hidden: boolean) {
   }
 
   if (listing.place) markCity(li, listing.place);
+
+  if (settings.expandableListings && listing.url && !hidden) {
+    const isExpanded = expanded.has(listing.url);
+    renderExpand(li, isExpanded, isExpanded ? listingDetails.get(listing.url) : undefined);
+  } else {
+    removeExpand(li);
+  }
 }
 
 /** Marks the city label(s) so a click opens a route (see the click handler). */
@@ -162,8 +179,34 @@ document.addEventListener(
   'click',
   (event) => {
     const target = event.target as Element | null;
+    if (target?.closest('.mpf-summary-toggle')) {
+      showingAll = !showingAll;
+      process();
+      return;
+    }
     const li = target?.closest(LISTING_SELECTOR);
     if (!target || !li) return;
+
+    if (target.closest('.mpf-more')) {
+      event.preventDefault();
+      event.stopPropagation();
+      const { url } = readListing(li, listingData);
+      if (!url) return;
+      if (expanded.delete(url)) {
+        process();
+        return;
+      }
+      listingDetails.retryIfFailed(url);
+      expanded.add(url);
+      process();
+      return;
+    }
+    // Reading or selecting the details must not open the listing.
+    if (target.closest('.mpf-details')) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
 
     const city = target.closest<HTMLElement>('.mpf-city');
     if (city?.dataset.mpfPlace && settings.enabled && settings.cityRoutes) {

@@ -184,3 +184,135 @@ li:hover .mpf-block-btn {
 .mpf-hide-header-links .hz-Header-links {
   display: none !important;
 }
+
+/* Footer ------------------------------------------------------------------------ */
+
+/* Home page, search pages (#footer-container) and listing pages (category links, banner). */
+.mpf-hide-footer .hz-Page-footer,
+.mpf-hide-footer #footer-container,
+.mpf-hide-footer .hz-FooterCategoryLinks,
+.mpf-hide-footer #bottom-banner-root {
+  display: none !important;
+}
+
+/* Summary above the search filters ------------------------------------------------ */
+
+.mpf-summary {
+  margin: 8px 0 16px;
+  padding: 10px 12px;
+  border: 1px solid #e4e4e4;
+  border-left: 3px solid #f0a500;
+  border-radius: 4px;
+  background: #fffaf0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #2d3c4d;
+}
+
+.mpf-summary-title {
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.mpf-summary ul {
+  margin: 6px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mpf-summary li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mpf-summary-count {
+  font-variant-numeric: tabular-nums;
+  color: #6b6b6b;
+}
+
+.mpf-summary-muted {
+  color: #6b6b6b;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.mpf-summary-toggle {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #0063d1;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* "Meer": full description, specs and bids ---------------------------------------- */
+
+.mpf-expanded [class*="hz-Listing-description-new"] {
+  display: none !important;
+}
+
+/* The list row centres its photo vertically; keep it at the top next to long text. */
+li.mpf-expanded [class*="hz-Listing-coverLink"] {
+  align-items: flex-start !important;
+}
+
+.mpf-expand {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+article > .mpf-expand {
+  padding: 0 8px 8px;
+}
+
+.mpf-more {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #0063d1;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.mpf-more:hover {
+  text-decoration: underline;
+}
+
+.mpf-details {
+  margin: 4px 0 6px;
+  color: #2d3c4d;
+  cursor: text;
+  user-select: text;
+}
+
+.mpf-details-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.mpf-details-facts,
+.mpf-details-muted {
+  margin-top: 6px;
+  color: #6b6b6b;
+  font-size: 12px;
+}
+
+.mpf-details-attributes {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 12px;
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+.mpf-details-attributes dt {
+  color: #6b6b6b;
+}
+
+.mpf-details-attributes dd {
+  margin: 0;
+}

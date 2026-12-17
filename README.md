@@ -8,7 +8,9 @@ Chrome/Edge extension (Manifest V3, TypeScript) that cleans up search results on
 - hide listings without a fixed price, per kind: Bieden, Gereserveerd, Zie omschrijving, Op aanvraag, N.o.t.k., Gratis
 - click a city for a Google Maps route there (from your location, or a start address set in the popup)
 - category menus (the "Alle categorieën" foldout and the search-bar dropdown) in groups: Vervoer, Wonen en tuin, Elektronica, ...
-- hide the Help en info / Voorwaarden / Veiligheidscentrum links in the header
+- hide the Help en info / Voorwaarden / Veiligheidscentrum links in the header, and the footer, footer category links and bottom banner
+- a summary above the search filters: what was hidden and why, with a button to show it all
+- "Meer" on each result loads the listing page and shows the full description, specs ("Kenmerken"), highest bid, views and date
 - hide banners and "Ook van deze adverteerder" strips, optional compact list
 - seller info next to each result: years active, rating and number of reviews (cached a week per seller)
 - works in list view and photo view

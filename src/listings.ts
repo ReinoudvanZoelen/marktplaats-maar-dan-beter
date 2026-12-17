@@ -10,6 +10,8 @@ export interface ListingData {
   priceKind?: string;
   /** Destination for a route: "Utrecht, Nederland". */
   place?: string;
+  /** Path of the listing page, "/v/...". */
+  url?: string;
 }
 
 /**
@@ -38,6 +40,9 @@ const placeOf = (obj: Record<string, unknown>): string | undefined => {
   return typeof location.countryName === 'string' ? `${location.cityName}, ${location.countryName}` : location.cityName;
 };
 
+const listingUrlOf = (obj: Record<string, unknown>): string | undefined =>
+  typeof obj.vipUrl === 'string' && obj.vipUrl.startsWith('/v/') ? obj.vipUrl : undefined;
+
 /** One rendered search result, combined from the DOM and ListingData. */
 export interface Listing {
   itemId?: string;
@@ -52,6 +57,7 @@ export interface Listing {
   /** A PRICE_KINDS key, FIXED, MIN_BID, or undefined when unknown. */
   priceKind?: string;
   place?: string;
+  url?: string;
 }
 
 /** A search result in list view, or a card in photo view ("#view:gallery-view"). */
@@ -84,6 +90,7 @@ export function extractListingData(json: unknown, into = new Map<string, Listing
         hasWebsite: seller.showWebsiteUrl === true,
         priceKind: priceKindOf(obj),
         place: placeOf(obj),
+        url: listingUrlOf(obj),
       });
     }
     stack.push(...Object.values(obj));
@@ -108,6 +115,7 @@ export function listingFromJson(obj: Record<string, unknown>): Listing {
     hasWebsite: seller.showWebsiteUrl === true,
     priceKind: priceKindOf(obj),
     place: placeOf(obj),
+    url: listingUrlOf(obj),
   };
 }
 
@@ -129,7 +137,7 @@ function priceKindFromText(price: string): string | undefined {
 
 export function readListing(li: Element, data: Map<string, ListingData>): Listing {
   const title = text(li, TITLE);
-  const href = li.querySelector('a[href*="/v/"]')?.getAttribute('href') ?? '';
+  const href = (li.querySelector('a[href*="/v/"]')?.getAttribute('href') ?? '').replace(/^https:\/\/www\.marktplaats\.nl/, '');
   let itemId = ITEM_ID_IN_URL.exec(href)?.[1];
   let known = itemId ? data.get(itemId) : undefined;
   if (!itemId) {
@@ -148,6 +156,7 @@ export function readListing(li: Element, data: Map<string, ListingData>): Listin
     hasWebsite: known?.hasWebsite ?? li.querySelector('.hz-Listing-seller-external-link') !== null,
     priceKind: known?.priceKind ?? priceKindFromText(text(li, PRICE)),
     place: known ? known.place : text(li, LOCATION) || undefined,
+    url: href.startsWith('/v/') ? href : known?.url,
   };
 }
 
