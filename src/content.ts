@@ -1,0 +1,148 @@
+import { extractListingData, hideReason, LISTING_SELECTOR, readListing, type ListingData } from './listings';
+import { LISTINGS_MESSAGE, type Stats, type StatsRequest } from './messages';
+import { addBlockedSeller, DEFAULT_SETTINGS, loadSettings, onSettingsChanged, saveSettings, type Settings } from './settings';
+
+const listingData = new Map<string, ListingData>();
+/** Item ids the user chose to show anyway; kept by id because React may re-create the <li>. */
+const revealed = new Set<string>();
+let settings: Settings = DEFAULT_SETTINGS;
+let stats: Stats = { total: 0, hidden: 0, reasons: {} };
+
+// --- Page-wide switches, applied as classes on <html> (see content.css) ---
+
+function applyRootClasses() {
+  const root = document.documentElement.classList;
+  const on = settings.enabled;
+  root.toggle('mpf-enabled', on);
+  root.toggle('mpf-hide-banners', on && settings.hideBanners);
+  root.toggle('mpf-hide-other-sellers', on && settings.hideOtherSellerBlocks);
+  root.toggle('mpf-compact', on && settings.compactLayout);
+  root.toggle('mpf-style-collapse', settings.hiddenStyle === 'collapse');
+}
+
+// --- Per listing ---
+
+function process() {
+  const next: Stats = { total: 0, hidden: 0, reasons: {} };
+  for (const li of document.querySelectorAll<HTMLElement>(LISTING_SELECTOR)) {
+    const listing = readListing(li, listingData);
+    const reason = hideReason(listing, settings);
+    const isRevealed = listing.itemId !== undefined && revealed.has(listing.itemId);
+
+    next.total++;
+    if (reason) {
+      next.hidden++;
+      const key = reason.split(':')[0];
+      next.reasons[key] = (next.reasons[key] ?? 0) + 1;
+    }
+
+    li.classList.toggle('mpf-hidden', reason !== null && !isRevealed);
+    li.classList.toggle('mpf-revealed', reason !== null && isRevealed);
+    if (reason) li.dataset.mpfReason = reason;
+    else delete li.dataset.mpfReason;
+
+    if (settings.enabled) addBlockButtons(li);
+  }
+  stats = next;
+}
+
+function addBlockButtons(li: Element) {
+  // Each listing is rendered three times (desktop, tablet, mobile); only one is visible.
+  for (const container of li.querySelectorAll('[class*="hz-Listing-seller-name-container"]')) {
+    if (container.querySelector('.mpf-block-btn')) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'mpf-block-btn';
+    button.title = 'Verkoper blokkeren';
+    button.textContent = '🚫';
+    container.append(button);
+  }
+}
+
+async function blockSellerOf(li: Element) {
+  const listing = readListing(li, listingData);
+  if (!listing.sellerName) return;
+  const blockedSellers = addBlockedSeller(settings.blockedSellers, {
+    id: listing.sellerId,
+    name: listing.sellerName,
+  });
+  await saveSettings({ blockedSellers }); // onSettingsChanged re-runs process()
+}
+
+// Capture phase: our elements sit inside the site's links, which must not navigate.
+document.addEventListener(
+  'click',
+  (event) => {
+    const target = event.target as Element | null;
+    const li = target?.closest(LISTING_SELECTOR);
+    if (!target || !li) return;
+
+    if (target.closest('.mpf-block-btn')) {
+      event.preventDefault();
+      event.stopPropagation();
+      void blockSellerOf(li);
+      return;
+    }
+    // A collapsed listing has only its ::before label visible; clicking it shows the listing.
+    if (li.classList.contains('mpf-hidden') && target === li) {
+      const { itemId } = readListing(li, listingData);
+      if (itemId) revealed.add(itemId);
+      event.preventDefault();
+      event.stopPropagation();
+      process();
+    }
+  },
+  true,
+);
+
+// --- Wiring ---
+
+let scheduled = false;
+function scheduleProcess() {
+  if (scheduled) return;
+  scheduled = true;
+  requestAnimationFrame(() => {
+    scheduled = false;
+    process();
+  });
+}
+
+window.addEventListener('message', (event) => {
+  if (event.source !== window || event.data?.type !== LISTINGS_MESSAGE) return;
+  extractListingData(event.data.json, listingData);
+  scheduleProcess();
+});
+
+chrome.runtime.onMessage.addListener((message: StatsRequest, _sender, sendResponse) => {
+  if (message.type === 'getStats') sendResponse(stats);
+});
+
+function readNextData() {
+  const script = document.getElementById('__NEXT_DATA__');
+  if (!script?.textContent) return;
+  try {
+    extractListingData(JSON.parse(script.textContent), listingData);
+  } catch {
+    // Not a page with listing data.
+  }
+}
+
+function start() {
+  readNextData();
+  process();
+  // Our own edits (classes, buttons) also trigger this; process() is idempotent and cheap.
+  new MutationObserver(scheduleProcess).observe(document.body, { childList: true, subtree: true });
+}
+
+void loadSettings().then((loaded) => {
+  settings = loaded;
+  applyRootClasses();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
+});
+
+onSettingsChanged((changed) => {
+  settings = changed;
+  applyRootClasses();
+  process();
+});

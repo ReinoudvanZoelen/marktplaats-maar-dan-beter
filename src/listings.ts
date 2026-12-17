@@ -1,0 +1,109 @@
+import { normalizeName, type Settings } from './settings';
+
+/** What the site's own JSON tells us about a listing, keyed by item id. */
+export interface ListingData {
+  itemId: string;
+  title?: string;
+  sellerId?: number;
+  sellerName?: string;
+  hasWebsite: boolean;
+}
+
+/** One rendered search result, combined from the DOM and ListingData. */
+export interface Listing {
+  itemId?: string;
+  title: string;
+  description: string;
+  sellerId?: number;
+  sellerName: string;
+  /** Text of the priority badge: "Topadvertentie", "Dagtopper" or empty. */
+  priority: string;
+  isAdmarkt: boolean;
+  hasWebsite: boolean;
+}
+
+export const LISTING_SELECTOR = 'li.hz-Listing';
+
+const ITEM_ID_IN_URL = /\/([am]\d+)-/;
+
+/**
+ * Collects listing data from any JSON the site produces (__NEXT_DATA__,
+ * /lrp/api/search, complementary listings): every object with an itemId and
+ * sellerInformation, wherever it sits.
+ */
+export function extractListingData(json: unknown, into = new Map<string, ListingData>()) {
+  const stack: unknown[] = [json];
+  while (stack.length) {
+    const node = stack.pop();
+    if (!node || typeof node !== 'object') continue;
+    if (Array.isArray(node)) {
+      stack.push(...node);
+      continue;
+    }
+    const obj = node as Record<string, unknown>;
+    const seller = obj.sellerInformation as Record<string, unknown> | undefined;
+    if (typeof obj.itemId === 'string' && seller && typeof seller === 'object') {
+      into.set(obj.itemId, {
+        itemId: obj.itemId,
+        title: typeof obj.title === 'string' ? obj.title.trim() : undefined,
+        sellerId: typeof seller.sellerId === 'number' ? seller.sellerId : undefined,
+        sellerName: typeof seller.sellerName === 'string' ? seller.sellerName : undefined,
+        hasWebsite: seller.showWebsiteUrl === true,
+      });
+    }
+    stack.push(...Object.values(obj));
+  }
+  return into;
+}
+
+// The site uses CSS modules (ListingTitle_hz-Listing-title-new__nbyD0), so match on the stable part.
+const text = (root: Element, partialClass: string) =>
+  root.querySelector(`[class*="${partialClass}"]`)?.textContent?.trim() ?? '';
+
+export function readListing(li: Element, data: Map<string, ListingData>): Listing {
+  const title = text(li, 'hz-Listing-title-new');
+  const href = li.querySelector('a[href*="/v/"]')?.getAttribute('href') ?? '';
+  let itemId = ITEM_ID_IN_URL.exec(href)?.[1];
+  let known = itemId ? data.get(itemId) : undefined;
+  if (!itemId) {
+    // Some results have no href (the site navigates in a click handler); match them by title.
+    known = [...data.values()].find((d) => d.title === title);
+    itemId = known?.itemId;
+  }
+  return {
+    itemId,
+    title,
+    description: text(li, 'hz-Listing-description-new'),
+    sellerId: known?.sellerId,
+    sellerName: known?.sellerName ?? text(li, 'hz-Listing-seller-name-new'),
+    priority: text(li, 'hz-Listing-priority-new'),
+    isAdmarkt: itemId?.startsWith('a') ?? false,
+    hasWebsite: known?.hasWebsite ?? li.querySelector('.hz-Listing-seller-external-link') !== null,
+  };
+}
+
+/** Returns why a listing should be hidden (shown to the user), or null to keep it. */
+export function hideReason(listing: Listing, settings: Settings): string | null {
+  if (!settings.enabled) return null;
+
+  const sellerName = normalizeName(listing.sellerName);
+  const blocked = settings.blockedSellers.find((s) =>
+    s.id !== undefined && listing.sellerId !== undefined
+      ? s.id === listing.sellerId
+      : normalizeName(s.name) === sellerName,
+  );
+  if (blocked) return `Geblokkeerde verkoper: ${listing.sellerName}`;
+
+  const haystack = `${listing.title} ${listing.description}`.toLocaleLowerCase('nl');
+  const keyword = settings.blockedKeywords.find(
+    (k) => k.trim() && haystack.includes(k.trim().toLocaleLowerCase('nl')),
+  );
+  if (keyword) return `Bevat "${keyword.trim()}"`;
+
+  const priority = listing.priority.toLowerCase();
+  if (settings.hideTopAds && priority.includes('topadvertentie')) return 'Topadvertentie';
+  if (settings.hideDagtoppers && priority.includes('dagtopper')) return 'Dagtopper';
+  if (settings.hideAdmarkt && listing.isAdmarkt) return `Advertentie van webwinkel: ${listing.sellerName}`;
+  if (settings.hideWebsiteSellers && listing.hasWebsite) return `Verkoper met website: ${listing.sellerName}`;
+  return null;
+}

@@ -1,0 +1,37 @@
+# Marktplaats Filter
+
+Chrome/Edge extension (Manifest V3, TypeScript) that cleans up search results on marktplaats.nl:
+
+- hide top ads ("Topadvertentie"), Admarkt webshop ads, Dagtoppers, sellers with a website
+- block sellers with the 🚫 button next to their name (stored by seller id)
+- block keywords in title/description
+- hide banners and "Ook van deze adverteerder" strips, optional compact list
+- hidden results collapse to a one-line label you can click to show them
+
+## Develop
+
+```
+npm install
+npm run watch      # rebuilds dist/ on every change
+npm test           # filter logic against a saved search page
+npm run typecheck
+```
+
+Load it: `chrome://extensions` (or `edge://extensions`) → Developer mode → **Load unpacked** → pick `dist/`.
+After a rebuild, click the reload icon on the extension card and refresh the Marktplaats tab.
+
+`npm run zip` builds a zip for the Chrome Web Store / Edge Add-ons.
+
+## How it works
+
+| File | Role |
+| --- | --- |
+| `src/page-hook.ts` | Runs in the page's own JS world; forwards `/lrp/api/search` responses (client-side paging/filtering) to the content script. |
+| `src/content.ts` | Reads `__NEXT_DATA__` and the forwarded JSON for seller ids, marks `li.hz-Listing` elements, adds block buttons. |
+| `src/listings.ts` | Pure logic: extract listing data, read a listing from the DOM, decide whether to hide it. |
+| `src/popup.ts` | Settings popup (also the options page); settings live in `chrome.storage.sync`. |
+| `public/content.css` | Hiding, collapsed labels and layout tweaks. |
+
+The site uses CSS modules (`ListingTitle_hz-Listing-title-new__nbyD0`), so selectors match the stable
+`hz-Listing-…` part. When Marktplaats changes its markup, refresh `test/fixtures/search-fiets.html`
+and run the tests.

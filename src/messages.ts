@@ -1,0 +1,13 @@
+/** window.postMessage type used by page-hook.ts to hand JSON to content.ts. */
+export const LISTINGS_MESSAGE = 'marktplaats-filter:listings';
+
+/** chrome.runtime message the popup sends to ask the tab what was hidden. */
+export interface StatsRequest {
+  type: 'getStats';
+}
+
+export interface Stats {
+  total: number;
+  hidden: number;
+  reasons: Record<string, number>;
+}

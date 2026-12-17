@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Marktplaats Filter",
+  "version": "0.1.0",
+  "description": "Verberg topadvertenties, webwinkels en ongewenste verkopers in de zoekresultaten van Marktplaats.",
+  "permissions": ["storage"],
+  "host_permissions": ["https://www.marktplaats.nl/*"],
+  "action": {
+    "default_title": "Marktplaats Filter",
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "popup.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.marktplaats.nl/*"],
+      "js": ["page-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.marktplaats.nl/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_start"
+    }
+  ]
+}

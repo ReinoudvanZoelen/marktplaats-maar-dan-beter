@@ -1,0 +1,66 @@
+export interface BlockedSeller {
+  /** Marktplaats seller id; missing when the seller was blocked before its id was known. */
+  id?: number;
+  name: string;
+}
+
+export type HiddenStyle = 'remove' | 'collapse';
+
+export interface Settings {
+  enabled: boolean;
+  /** "Topadvertentie": paid slots shown above the results. */
+  hideTopAds: boolean;
+  /** "Dagtopper": listings that paid to be bumped to the top of the list. */
+  hideDagtoppers: boolean;
+  /** Admarkt: paid ads from (web)shops, item ids starting with "a". */
+  hideAdmarkt: boolean;
+  /** Sellers that show a link to their own website. */
+  hideWebsiteSellers: boolean;
+  /** "Ook van deze adverteerder" strips under a listing. */
+  hideOtherSellerBlocks: boolean;
+  hideBanners: boolean;
+  compactLayout: boolean;
+  hiddenStyle: HiddenStyle;
+  blockedSellers: BlockedSeller[];
+  blockedKeywords: string[];
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  enabled: true,
+  hideTopAds: true,
+  hideDagtoppers: false,
+  hideAdmarkt: true,
+  hideWebsiteSellers: false,
+  hideOtherSellerBlocks: true,
+  hideBanners: true,
+  compactLayout: false,
+  hiddenStyle: 'collapse',
+  blockedSellers: [],
+  blockedKeywords: [],
+};
+
+// storage.sync follows the user across browsers they are signed in to.
+export async function loadSettings(): Promise<Settings> {
+  const stored = await chrome.storage.sync.get(DEFAULT_SETTINGS as unknown as Record<string, unknown>);
+  return { ...DEFAULT_SETTINGS, ...(stored as Partial<Settings>) };
+}
+
+export async function saveSettings(patch: Partial<Settings>): Promise<void> {
+  await chrome.storage.sync.set(patch);
+}
+
+export function onSettingsChanged(callback: (settings: Settings) => void): void {
+  chrome.storage.onChanged.addListener((_changes, area) => {
+    if (area === 'sync') void loadSettings().then(callback);
+  });
+}
+
+export const normalizeName = (name: string): string => name.trim().toLocaleLowerCase('nl');
+
+export function addBlockedSeller(list: BlockedSeller[], seller: BlockedSeller): BlockedSeller[] {
+  const name = normalizeName(seller.name);
+  const rest = list.filter(
+    (s) => !(seller.id !== undefined && s.id === seller.id) && normalizeName(s.name) !== name,
+  );
+  return [...rest, seller];
+}
