@@ -1,5 +1,6 @@
-import { extractListingData, hideReason, LISTING_SELECTOR, readListing, type ListingData } from './listings';
+import { extractListingData, hideReason, LISTING_SELECTOR, readListing, type Listing, type ListingData } from './listings';
 import { LISTINGS_MESSAGE, type Stats, type StatsRequest } from './messages';
+import { formatSellerInfo, SellerInfoStore } from './seller-info';
 import { addBlockedSeller, DEFAULT_SETTINGS, loadSettings, onSettingsChanged, saveSettings, type Settings } from './settings';
 
 const listingData = new Map<string, ListingData>();
@@ -7,6 +8,7 @@ const listingData = new Map<string, ListingData>();
 const revealed = new Set<string>();
 let settings: Settings = DEFAULT_SETTINGS;
 let stats: Stats = { total: 0, hidden: 0, reasons: {} };
+const sellerInfo = new SellerInfoStore(() => scheduleProcess());
 
 // --- Page-wide switches, applied as classes on <html> (see content.css) ---
 
@@ -41,22 +43,61 @@ function process() {
     if (reason) li.dataset.mpfReason = reason;
     else delete li.dataset.mpfReason;
 
-    if (settings.enabled) addBlockButtons(li);
+    if (settings.enabled) decorate(li, listing, reason !== null && !isRevealed);
   }
   stats = next;
 }
 
-function addBlockButtons(li: Element) {
-  // Each listing is rendered three times (desktop, tablet, mobile); only one is visible.
-  for (const container of li.querySelectorAll('[class*="hz-Listing-seller-name-container"]')) {
-    if (container.querySelector('.mpf-block-btn')) continue;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'mpf-block-btn';
-    button.title = 'Verkoper blokkeren';
-    button.textContent = '🚫';
-    container.append(button);
+/** Adds a seller line (info + block button) under the seller name, or to a photo-view card. */
+function decorate(li: Element, listing: Listing, hidden: boolean) {
+  const wantInfo = settings.showSellerInfo && !hidden && listing.sellerId !== undefined;
+  const info = wantInfo ? sellerInfo.get(listing.sellerId!) : undefined;
+  const infoText = info ? formatSellerInfo(info) : '';
+
+  // List view renders each listing three times (desktop, tablet, mobile); only one is visible.
+  const nameContainers = li.querySelectorAll('[class*="hz-Listing-seller-name-container"]');
+  for (const container of nameContainers) {
+    let line = container.nextElementSibling;
+    if (!line?.classList.contains('mpf-seller')) {
+      line = createSellerLine(false);
+      container.after(line);
+    }
+    fillSellerLine(line, listing.sellerName, infoText);
   }
+
+  // Photo view has no seller name at all, so the line includes it.
+  const card = nameContainers.length ? null : li.querySelector('article');
+  if (card) {
+    let line = card.querySelector(':scope > .mpf-seller');
+    if (!line) {
+      line = createSellerLine(true);
+      card.append(line);
+    }
+    fillSellerLine(line, listing.sellerName, infoText);
+  }
+}
+
+function createSellerLine(withName: boolean): Element {
+  const line = document.createElement('div');
+  line.className = 'mpf-seller';
+  if (withName) line.append(Object.assign(document.createElement('span'), { className: 'mpf-seller-name' }));
+  line.append(Object.assign(document.createElement('span'), { className: 'mpf-seller-info' }));
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'mpf-block-btn';
+  button.title = 'Verkoper blokkeren';
+  button.textContent = '🚫';
+  line.append(button);
+  return line;
+}
+
+// Only touch the DOM when something changed: our MutationObserver sees every write.
+function fillSellerLine(line: Element, name: string, infoText: string) {
+  const setText = (el: Element | null, value: string) => {
+    if (el && el.textContent !== value) el.textContent = value;
+  };
+  setText(line.querySelector('.mpf-seller-name'), name);
+  setText(line.querySelector('.mpf-seller-info'), infoText);
 }
 
 async function blockSellerOf(li: Element) {

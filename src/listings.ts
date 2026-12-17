@@ -22,7 +22,8 @@ export interface Listing {
   hasWebsite: boolean;
 }
 
-export const LISTING_SELECTOR = 'li.hz-Listing';
+/** A search result in list view, or a card in photo view ("#view:gallery-view"). */
+export const LISTING_SELECTOR = 'li.hz-Listing, ul.hz-ContentCards > li:has(> article.hz-StructuredListing)';
 
 const ITEM_ID_IN_URL = /\/([am]\d+)-/;
 
@@ -57,11 +58,17 @@ export function extractListingData(json: unknown, into = new Map<string, Listing
 }
 
 // The site uses CSS modules (ListingTitle_hz-Listing-title-new__nbyD0), so match on the stable part.
-const text = (root: Element, partialClass: string) =>
-  root.querySelector(`[class*="${partialClass}"]`)?.textContent?.trim() ?? '';
+// List view uses CSS modules (ListingTitle_hz-Listing-title-new__nbyD0), so match on the stable
+// part; photo view uses plain classes. Each field lists the list-view selector first.
+const text = (root: Element, selector: string) => root.querySelector(selector)?.textContent?.trim() ?? '';
+
+const TITLE = '[class*="hz-Listing-title-new"], .hz-StructuredListing-title';
+const DESCRIPTION = '[class*="hz-Listing-description-new"]';
+const SELLER_NAME = '.hz-Listing-seller-name-new';
+const PRIORITY = '[class*="hz-Listing-priority-new"], .hz-priority-product';
 
 export function readListing(li: Element, data: Map<string, ListingData>): Listing {
-  const title = text(li, 'hz-Listing-title-new');
+  const title = text(li, TITLE);
   const href = li.querySelector('a[href*="/v/"]')?.getAttribute('href') ?? '';
   let itemId = ITEM_ID_IN_URL.exec(href)?.[1];
   let known = itemId ? data.get(itemId) : undefined;
@@ -73,10 +80,10 @@ export function readListing(li: Element, data: Map<string, ListingData>): Listin
   return {
     itemId,
     title,
-    description: text(li, 'hz-Listing-description-new'),
+    description: text(li, DESCRIPTION),
     sellerId: known?.sellerId,
-    sellerName: known?.sellerName ?? text(li, 'hz-Listing-seller-name-new'),
-    priority: text(li, 'hz-Listing-priority-new'),
+    sellerName: known?.sellerName ?? text(li, SELLER_NAME),
+    priority: text(li, PRIORITY),
     isAdmarkt: itemId?.startsWith('a') ?? false,
     hasWebsite: known?.hasWebsite ?? li.querySelector('.hz-Listing-seller-external-link') !== null,
   };

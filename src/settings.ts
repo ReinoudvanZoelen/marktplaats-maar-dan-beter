@@ -20,6 +20,8 @@ export interface Settings {
   hideOtherSellerBlocks: boolean;
   hideBanners: boolean;
   compactLayout: boolean;
+  /** Years active, rating and number of reviews next to the seller name. */
+  showSellerInfo: boolean;
   hiddenStyle: HiddenStyle;
   blockedSellers: BlockedSeller[];
   blockedKeywords: string[];
@@ -34,6 +36,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hideOtherSellerBlocks: true,
   hideBanners: true,
   compactLayout: false,
+  showSellerInfo: true,
   hiddenStyle: 'collapse',
   blockedSellers: [],
   blockedKeywords: [],

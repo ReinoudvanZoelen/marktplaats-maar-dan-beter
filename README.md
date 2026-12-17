@@ -6,6 +6,8 @@ Chrome/Edge extension (Manifest V3, TypeScript) that cleans up search results on
 - block sellers with the 🚫 button next to their name (stored by seller id)
 - block keywords in title/description
 - hide banners and "Ook van deze adverteerder" strips, optional compact list
+- seller info next to each result: years active, rating and number of reviews (cached a week per seller)
+- works in list view and photo view
 - hidden results collapse to a one-line label you can click to show them
 
 ## Develop

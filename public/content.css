@@ -1,11 +1,11 @@
 /* Hidden listings ------------------------------------------------------- */
 
-li.hz-Listing.mpf-hidden {
+li.mpf-hidden {
   display: none !important;
 }
 
 /* Collapsed: a one-line label instead of the listing; click it to show it. */
-.mpf-style-collapse li.hz-Listing.mpf-hidden {
+.mpf-style-collapse li.mpf-hidden {
   display: block !important;
   cursor: pointer;
   padding: 6px 12px !important;
@@ -14,28 +14,72 @@ li.hz-Listing.mpf-hidden {
   border-radius: 4px;
   margin: 4px 0;
   background: #f7f7f7;
+  /* In the photo-view grid, don't stretch to the row height. */
+  align-self: start;
 }
 
-.mpf-style-collapse li.hz-Listing.mpf-hidden > * {
+.mpf-style-collapse li.mpf-hidden > * {
   display: none !important;
 }
 
-.mpf-style-collapse li.hz-Listing.mpf-hidden::before {
+.mpf-style-collapse li.mpf-hidden::before {
   content: "Verborgen · " attr(data-mpf-reason) " — klik om te tonen";
   font-size: 13px;
   color: #6b6b6b;
 }
 
-li.hz-Listing.mpf-revealed {
+li.mpf-revealed {
   outline: 2px dashed #f0a500;
   outline-offset: -2px;
 }
 
-/* Block-seller button ---------------------------------------------------- */
+/* Seller line: info + block button ---------------------------------------- */
+
+.mpf-seller {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #6b6b6b;
+}
+
+.mpf-enabled .mpf-seller {
+  display: flex;
+}
+
+/* Photo-view cards: seller name on its own line, info and button below it. */
+article > .mpf-seller {
+  flex-wrap: wrap;
+  padding: 0 8px 8px;
+}
+
+article > .mpf-seller > .mpf-seller-name {
+  flex-basis: 100%;
+}
+
+article > .mpf-seller > .mpf-seller-info::before {
+  content: none !important;
+}
+
+.mpf-seller-name {
+  font-weight: 600;
+  color: #2d3c4d;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mpf-seller-name:not(:empty) + .mpf-seller-info:not(:empty)::before {
+  content: "· ";
+}
+
+.mpf-seller-info:empty {
+  display: none;
+}
 
 .mpf-block-btn {
-  display: none;
-  margin-left: 6px;
+  margin-left: 2px;
   padding: 0 4px;
   border: 0;
   background: none;
@@ -46,12 +90,8 @@ li.hz-Listing.mpf-revealed {
   vertical-align: middle;
 }
 
-.mpf-enabled .mpf-block-btn {
-  display: inline-block;
-}
-
 .mpf-block-btn:hover,
-li.hz-Listing:hover .mpf-block-btn {
+li:hover .mpf-block-btn {
   opacity: 1;
 }
 
