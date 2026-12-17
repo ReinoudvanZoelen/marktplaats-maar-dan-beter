@@ -1,3 +1,4 @@
+import { clearHiddenListings, hiddenListingCount } from './hidden-listings';
 import { clearHistory, historySize } from './history';
 import type { Stats, StatsRequest } from './messages';
 import { loadSettings, saveSettings, type Settings } from './settings';
@@ -68,6 +69,20 @@ function renderSellers() {
   );
 }
 
+async function showHiddenListings() {
+  const count = await hiddenListingCount();
+  const text = document.getElementById('hidden-listings')!;
+  const button = document.getElementById('clear-hidden-listings')!;
+  text.textContent = count
+    ? `${count} ${count === 1 ? 'advertentie' : 'advertenties'} zelf verborgen met ✕.`
+    : 'Verberg één advertentie met ✕ naast de verkoper.';
+  button.hidden = !count;
+  button.onclick = async () => {
+    await clearHiddenListings();
+    await showHiddenListings();
+  };
+}
+
 async function showHistory() {
   const size = await historySize();
   document.getElementById('history-size')!.textContent =
@@ -112,5 +127,5 @@ void (async () => {
   bindKeywords();
   renderSellers();
   bindClearHistory();
-  await Promise.all([showStats(), showHistory()]);
+  await Promise.all([showStats(), showHistory(), showHiddenListings()]);
 })();

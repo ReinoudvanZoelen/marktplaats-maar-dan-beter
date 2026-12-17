@@ -78,7 +78,8 @@ article > .mpf-seller > .mpf-seller-info::before {
   display: none;
 }
 
-.mpf-block-btn {
+.mpf-block-btn,
+.mpf-hide-btn {
   margin-left: 2px;
   padding: 0 4px;
   border: 0;
@@ -91,7 +92,9 @@ article > .mpf-seller > .mpf-seller-info::before {
 }
 
 .mpf-block-btn:hover,
-li:hover .mpf-block-btn {
+li:hover .mpf-block-btn,
+.mpf-hide-btn:hover,
+li:hover .mpf-hide-btn {
   opacity: 1;
 }
 
@@ -381,4 +384,41 @@ article .mpf-badges {
   margin-top: 2px;
   color: #1d7a3a;
   font-weight: 600;
+}
+
+/* One seller, many ads ------------------------------------------------------------ */
+
+li.mpf-folded {
+  display: none !important;
+}
+
+li.mpf-group-member {
+  box-shadow: inset 3px 0 0 #b9d4f2;
+}
+
+.mpf-group {
+  display: none;
+}
+
+.mpf-enabled .mpf-group {
+  display: block;
+}
+
+article > .mpf-group {
+  padding: 0 8px 8px;
+}
+
+.mpf-group-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #0063d1;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.mpf-group-btn:hover {
+  text-decoration: underline;
 }

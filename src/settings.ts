@@ -16,6 +16,8 @@ export interface Settings {
   hideAdmarkt: boolean;
   /** Sellers that show a link to their own website. */
   hideWebsiteSellers: boolean;
+  /** Fold a seller's extra ads on a page under its first one. */
+  collapseSellerListings: boolean;
   /** "Ook van deze adverteerder" strips under a listing. */
   hideOtherSellerBlocks: boolean;
   hideBanners: boolean;
@@ -60,6 +62,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hideAdmarkt: true,
   hideWebsiteSellers: false,
   hideOtherSellerBlocks: true,
+  collapseSellerListings: true,
   hideBanners: true,
   hideHeaderLinks: true,
   hideFooter: true,

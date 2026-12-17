@@ -22,10 +22,15 @@
       <label><input type="checkbox" data-setting="hideDagtoppers" /> Dagtoppers</label>
       <label><input type="checkbox" data-setting="hideAdmarkt" /> Advertenties van webwinkels (Admarkt)</label>
       <label><input type="checkbox" data-setting="hideWebsiteSellers" /> Verkopers met een eigen website</label>
+      <label><input type="checkbox" data-setting="collapseSellerListings" /> Meerdere advertenties van één verkoper samenvoegen</label>
       <label><input type="checkbox" data-setting="hideOtherSellerBlocks" /> "Ook van deze adverteerder"</label>
       <label><input type="checkbox" data-setting="hideBanners" /> Reclamebanners</label>
       <label><input type="checkbox" data-setting="hideHeaderLinks" /> Links bovenaan (Help en info, Voorwaarden, …)</label>
       <label><input type="checkbox" data-setting="hideFooter" /> Footer en categorielinks onderaan</label>
+      <p class="muted">
+        <span id="hidden-listings"></span>
+        <button type="button" id="clear-hidden-listings" class="link" hidden>Alle weer tonen</button>
+      </p>
     </section>
 
     <section>

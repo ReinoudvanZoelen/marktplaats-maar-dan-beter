@@ -216,7 +216,7 @@ async function skip(signature: string, ctx: SkipContext) {
 
 let noticeTimer: number | undefined;
 
-function showNotice(text: string, action: { label: string; onClick: () => void } | null, hideAfterMs?: number) {
+export function showNotice(text: string, action: { label: string; onClick: () => void } | null, hideAfterMs?: number) {
   let notice = document.getElementById('mpf-notice');
   // Rebuilding the notice is a DOM change, which re-runs the filter pass; avoid that loop.
   if (notice?.dataset.text === text) return;

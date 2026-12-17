@@ -1,8 +1,9 @@
-import { checkForEmptyPage } from './auto-skip';
+import { checkForEmptyPage, showNotice } from './auto-skip';
 import { type CategoryEntry, loadCategoryIndex } from './category-index';
 import { isSearchInput, renderCategorySuggestions } from './category-suggestions';
 import { categoryCss, labelCategoryMenus } from './categories';
 import { removeExpand, renderExpand } from './details-panel';
+import { HiddenListings } from './hidden-listings';
 import { ListingHistory, type Sighting } from './history';
 import { ListingDetailsStore } from './listing-details';
 import {
@@ -18,8 +19,9 @@ import {
 import { LISTINGS_MESSAGE, type Stats, type StatsRequest } from './messages';
 import { routeUrl } from './route';
 import { formatSellerInfo, SellerInfoStore } from './seller-info';
+import { groupBySeller, type SellerGroups } from './seller-groups';
 import { renderSummary } from './summary';
-import { addBlockedSeller, DEFAULT_SETTINGS, loadSettings, onSettingsChanged, saveSettings, type Settings } from './settings';
+import { addBlockedSeller, DEFAULT_SETTINGS, normalizeName, loadSettings, onSettingsChanged, saveSettings, type Settings } from './settings';
 
 const listingData = new Map<string, ListingData>();
 /** Item ids the user chose to show anyway; kept by id because React may re-create the <li>. */
@@ -34,6 +36,10 @@ const expanded = new Set<string>();
 let showingAll = false;
 /** Listings seen before and their prices, for "Nieuw" and price drops. */
 const history = new ListingHistory();
+/** Listings hidden one by one with the ✕ button. */
+const hiddenListings = new HiddenListings();
+/** Sellers whose folded ads the user opened with "+N meer van deze verkoper". */
+const openSellers = new Set<string>();
 /** All categories, loaded the first time the search box gets focus. */
 let categoryIndex: CategoryEntry[] | undefined;
 /** The site's last search API request, reused by auto-skip to look ahead. */
@@ -64,9 +70,21 @@ function process() {
   const next: Stats = { total: 0, hidden: 0, reasons: {}, newCount: 0, priceDrops: 0 };
   const itemIds: string[] = [];
   let shown = 0;
-  for (const li of document.querySelectorAll<HTMLElement>(LISTING_SELECTOR)) {
+  const rows = [...document.querySelectorAll<HTMLElement>(LISTING_SELECTOR)].map((li) => {
     const listing = readListing(li, listingData);
-    const reason = hideReason(listing, settings);
+    return { li, listing, reason: reasonToHide(listing) };
+  });
+  const groups: SellerGroups =
+    settings.enabled && settings.collapseSellerListings
+      ? groupBySeller(rows.map((row) => (row.reason === null ? sellerKey(row.listing) : undefined)))
+      : { folded: new Map(), extra: new Map() };
+
+  rows.forEach(({ li, listing, reason: ownReason }, index) => {
+    const leader = groups.folded.get(index);
+    const groupOpen = showingAll || (leader !== undefined && openSellers.has(sellerKey(rows[leader].listing)!));
+    const folded = leader !== undefined && !groupOpen;
+    // Folded ads count as hidden, but disappear entirely instead of leaving a collapsed row.
+    const reason = ownReason ?? (folded ? `Meer van dezelfde verkoper: ${listing.sellerName}` : null);
     const isRevealed = showingAll || (listing.itemId !== undefined && revealed.has(listing.itemId));
 
     next.total++;
@@ -76,7 +94,9 @@ function process() {
       next.reasons[key] = (next.reasons[key] ?? 0) + 1;
     }
 
-    li.classList.toggle('mpf-hidden', reason !== null && !isRevealed);
+    li.classList.toggle('mpf-folded', folded);
+    li.classList.toggle('mpf-group-member', leader !== undefined && !folded);
+    li.classList.toggle('mpf-hidden', ownReason !== null && !isRevealed);
     li.classList.toggle('mpf-revealed', reason !== null && isRevealed);
     if (reason) li.dataset.mpfReason = reason;
     else delete li.dataset.mpfReason;
@@ -88,16 +108,52 @@ function process() {
 
     if (settings.enabled) decorate(li, listing, reason !== null && !isRevealed);
     markHistory(li, settings.enabled ? sighting : undefined, listing.priceCents);
+    renderGroupToggle(li, sellerKey(listing), groups.extra.get(index), showingAll || openSellers.has(sellerKey(listing) ?? ''));
     if (listing.itemId) itemIds.push(listing.itemId);
     if (reason === null || isRevealed) shown++;
-  }
+  });
   stats = next;
   renderSummary({ stats, settings, showingAll });
   checkForEmptyPage(next.total, shown, itemIds.join(','), {
     enabled: settings.enabled && settings.skipEmptyPages,
     searchUrl: lastSearchUrl,
-    isVisible: (json) => hideReason(listingFromJson(json), settings) === null,
+    isVisible: (json) => reasonToHide(listingFromJson(json)) === null,
   });
+}
+
+function reasonToHide(listing: Listing): string | null {
+  if (settings.enabled && hiddenListings.has(listing.itemId)) return 'Door jou verborgen';
+  return hideReason(listing, settings);
+}
+
+const sellerKey = (listing: Listing) =>
+  listing.sellerId !== undefined ? `id:${listing.sellerId}` : listing.sellerName ? `name:${normalizeName(listing.sellerName)}` : undefined;
+
+/** "+3 meer van deze verkoper" under the seller line of a group's first listing. */
+function renderGroupToggle(li: HTMLElement, seller: string | undefined, extra: number | undefined, open: boolean) {
+  const key = extra ? `${extra}:${open}` : '';
+  for (const line of li.querySelectorAll('.mpf-seller')) {
+    let toggle = line.nextElementSibling as HTMLElement | null;
+    if (!toggle?.classList.contains('mpf-group')) {
+      if (!extra) continue;
+      toggle = Object.assign(document.createElement('div'), { className: 'mpf-group' });
+      line.after(toggle);
+    }
+    if (!extra) {
+      toggle.remove();
+      continue;
+    }
+    if (toggle.dataset.key === key) continue;
+    toggle.dataset.key = key;
+    const button = Object.assign(document.createElement('button'), {
+      type: 'button',
+      className: 'mpf-group-btn',
+      textContent: open ? `▴ ${extra} meer van deze verkoper inklappen` : `▾ ${extra} meer van deze verkoper`,
+      title: open ? 'De andere advertenties van deze verkoper weer wegvouwen' : 'De andere advertenties van deze verkoper op deze pagina tonen',
+    });
+    button.dataset.seller = seller;
+    toggle.replaceChildren(button);
+  }
 }
 
 /** Adds a seller line (info + block button) under the seller name, or to a photo-view card. */
@@ -199,7 +255,12 @@ function createSellerLine(withName: boolean): Element {
   button.className = 'mpf-block-btn';
   button.title = 'Verkoper blokkeren';
   button.textContent = '🚫';
-  line.append(button);
+  const hide = document.createElement('button');
+  hide.type = 'button';
+  hide.className = 'mpf-hide-btn';
+  hide.title = 'Alleen deze advertentie verbergen';
+  hide.textContent = '✕';
+  line.append(button, hide);
   return line;
 }
 
@@ -210,6 +271,14 @@ function fillSellerLine(line: Element, name: string, infoText: string) {
   };
   setText(line.querySelector('.mpf-seller-name'), name);
   setText(line.querySelector('.mpf-seller-info'), infoText);
+}
+
+async function hideListing(li: Element) {
+  const { itemId, title } = readListing(li, listingData);
+  if (!itemId) return;
+  await hiddenListings.add(itemId, title);
+  revealed.delete(itemId);
+  showNotice('Advertentie verborgen.', { label: 'Ongedaan maken', onClick: () => void hiddenListings.remove(itemId) }, 10000);
 }
 
 async function blockSellerOf(li: Element) {
@@ -261,6 +330,23 @@ document.addEventListener(
       event.preventDefault();
       event.stopPropagation();
       window.open(routeUrl(city.dataset.mpfPlace, settings.routeOrigin), '_blank', 'noopener');
+      return;
+    }
+
+    const groupButton = target.closest<HTMLElement>('.mpf-group-btn');
+    if (groupButton?.dataset.seller) {
+      event.preventDefault();
+      event.stopPropagation();
+      const seller = groupButton.dataset.seller;
+      if (!openSellers.delete(seller)) openSellers.add(seller);
+      process();
+      return;
+    }
+
+    if (target.closest('.mpf-hide-btn')) {
+      event.preventDefault();
+      event.stopPropagation();
+      void hideListing(li);
       return;
     }
 
@@ -356,6 +442,7 @@ function start() {
 }
 
 void history.load().then(scheduleProcess);
+void hiddenListings.load(scheduleProcess);
 
 void loadSettings().then((loaded) => {
   settings = loaded;
