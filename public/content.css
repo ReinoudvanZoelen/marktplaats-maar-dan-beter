@@ -602,27 +602,25 @@ article > .mpf-group {
 
 /* Panel on a listing's own page ---------------------------------------------------- */
 
+/* Styled like the site's own sections in the right column: a thin line on top, no box. */
 .mpf-item-panel {
-  margin: 12px 0;
-  padding: 10px 12px;
-  border: 1px solid #e4e4e4;
-  border-left: 3px solid #3c91e6;
-  border-radius: 4px;
-  background: #f7fbff;
-  font-size: 13px;
-  line-height: 1.5;
+  margin: 0;
+  padding: 16px;
+  border-top: 1px solid #e5e5e4;
+  font-size: 14px;
+  line-height: 20px;
   color: #2d3c4d;
 }
 
 .mpf-item-panel dl {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 4px 12px;
+  gap: 8px 16px;
   margin: 0;
 }
 
 .mpf-item-panel dt {
-  color: #6b6b6b;
+  color: #74746f;
 }
 
 .mpf-item-panel dd {
@@ -635,11 +633,15 @@ article > .mpf-group {
 
 .mpf-item-panel summary {
   cursor: pointer;
-  color: #0063d1;
+  color: #116db4;
+}
+
+.mpf-item-panel summary:hover {
+  text-decoration: underline;
 }
 
 .mpf-item-panel ol {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -652,7 +654,7 @@ article > .mpf-group {
 }
 
 .mpf-item-muted {
-  color: #6b6b6b;
+  color: #74746f;
 }
 
 .mpf-item-warn {
@@ -664,17 +666,15 @@ article > .mpf-group {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid #e4e4e4;
+  gap: 8px 20px;
+  margin-top: 16px;
 }
 
 .mpf-item-actions button {
   padding: 0;
   border: 0;
   background: none;
-  color: #0063d1;
+  color: #116db4;
   font: inherit;
   cursor: pointer;
 }
