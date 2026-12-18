@@ -37,6 +37,8 @@ export interface Settings {
   fullDescription: boolean;
   /** On a listing's own page: title on top, then the photos at full width, then the rest. */
   largePhotos: boolean;
+  /** On a listing's own page: one seller block (on the right) and a full-width map. */
+  tidySeller: boolean;
   /** PRICE_KINDS keys (listings.ts) to hide, e.g. "Bieden" or "Zie omschrijving". */
   hiddenPriceKinds: string[];
   /** "Nieuw" on listings first seen during this visit. */
@@ -84,6 +86,7 @@ export const DEFAULT_SETTINGS: Settings = {
   itemPagePanel: true,
   fullDescription: true,
   largePhotos: true,
+  tidySeller: true,
   hiddenPriceKinds: [],
   groupCategories: true,
   categorySuggestions: true,

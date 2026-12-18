@@ -570,6 +570,20 @@ article > .mpf-group {
   }
 }
 
+/* One seller block: the small one on the right. The map stays, without the town line
+   (the town moves into our panel). */
+.mpf-tidy-seller #seller-info-expanded-root,
+.mpf-tidy-seller [class*="SellerLocationSection-module-locationInfo"] {
+  display: none !important;
+}
+
+.mpf-tidy-seller [class*="SellerLocationSection-module-locationMap"] {
+  width: 100% !important;
+  max-width: none !important;
+  flex: 1 1 100% !important;
+  margin-left: 0 !important;
+}
+
 /* Panel on a listing's own page ---------------------------------------------------- */
 
 .mpf-item-panel {

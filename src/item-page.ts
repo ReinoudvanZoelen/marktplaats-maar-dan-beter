@@ -202,12 +202,16 @@ export interface PanelState {
   /** Trust warnings about the seller, e.g. "account van 3 maanden". */
   warnings: string[];
   earlier?: string;
+  /** Show the seller's town, when the site's own line about it is hidden. */
+  showPlace?: boolean;
 }
 
 export interface PanelActions {
   blockSeller(): void;
   hideListing(): void;
   undo(): void;
+  /** Opens the route to a town; false when routes are off. */
+  openRoute?(place: string): boolean;
 }
 
 /** Below the title and price, in the column on the right. */
@@ -245,6 +249,7 @@ export function renderItemPanel(doc: Document, state: PanelState | null, actions
     shipping: shippingText(page),
     popularity: popularityText(page, now),
     earlier: state.earlier,
+    place: state.showPlace ? page.place : undefined,
     warnings: state.warnings,
     hidden: state.hiddenReason,
     undoable: state.undoable,
@@ -277,6 +282,11 @@ export function renderItemPanel(doc: Document, state: PanelState | null, actions
   }
   if (lines.minimum) facts.append(...row(doc, 'Bieden vanaf', lines.minimum));
   if (lines.shipping) facts.append(...row(doc, 'Levering', lines.shipping));
+  if (lines.place) {
+    const town = Object.assign(doc.createElement('span'), { className: 'mpf-city', textContent: lines.place, title: `Route naar ${lines.place} in Google Maps` });
+    town.addEventListener('click', () => actions.openRoute?.(town.textContent!));
+    facts.append(...row(doc, 'Plaats', town));
+  }
   if (lines.popularity) facts.append(...row(doc, 'Interesse', lines.popularity));
   if (lines.earlier) facts.append(...row(doc, 'Eerder gezien', lines.earlier));
   if (lines.warnings.length) facts.append(...row(doc, 'Let op', `⚠ ${lines.warnings.join(', ')}`, 'mpf-item-warn'));
@@ -394,5 +404,25 @@ export function fillThumbnails(doc: Document, images: string[]) {
   if (!row.dataset.mpfFill) {
     row.dataset.mpfFill = '1';
     row.addEventListener('scroll', fill, { passive: true });
+  }
+}
+
+/** The seller's own page; the site redirects any name part to the right one. */
+export const sellerPageUrl = (sellerId: number, name: string) =>
+  `/u/${name.toLocaleLowerCase('nl').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'verkoper'}/${sellerId}/`;
+
+/**
+ * The seller's name on the right jumps to the big seller block (#verkoper). With that
+ * block hidden, send it to the seller's page instead.
+ */
+export function linkSellerName(doc: Document, page: Pick<ItemPage, 'sellerId' | 'sellerName'>, on: boolean) {
+  for (const link of doc.querySelectorAll<HTMLAnchorElement>(`${SIDEBAR} a[href="#verkoper"], ${SIDEBAR} a[data-mpf-href]`)) {
+    if (on && page.sellerId !== undefined) {
+      link.dataset.mpfHref = '#verkoper';
+      link.setAttribute('href', sellerPageUrl(page.sellerId, page.sellerName));
+    } else if (link.dataset.mpfHref) {
+      link.setAttribute('href', link.dataset.mpfHref);
+      delete link.dataset.mpfHref;
+    }
   }
 }

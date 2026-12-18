@@ -5,7 +5,7 @@ import { categoryCss, labelCategoryMenus } from './categories';
 import { handleClick } from './click-handler';
 import { HiddenListings } from './hidden-listings';
 import { ListingHistory, type SeenEntry } from './history';
-import { applyGalleryLayout, asListing, earlierText, fillThumbnails, type ItemPage, markItemCity, readItemPage as parseItemPage, renderItemPanel } from './item-page';
+import { applyGalleryLayout, asListing, earlierText, fillThumbnails, type ItemPage, linkSellerName, markItemCity, readItemPage as parseItemPage, renderItemPanel } from './item-page';
 import { configListing, ListingDetailsStore } from './listing-details';
 import { reasonToHide, runListingPass, type PassState } from './listing-pass';
 import { extractListingData, listingFromJson, readListing, type ListingData } from './listings';
@@ -68,6 +68,7 @@ function applyRootClasses() {
   root.toggle('mpf-hide-admarkt', on && settings.hideAdmarkt);
   root.toggle('mpf-full-description', on && settings.fullDescription);
   root.toggle('mpf-vip-layout', on && settings.largePhotos);
+  root.toggle('mpf-tidy-seller', on && settings.tidySeller);
   root.toggle('mpf-hide-other-sellers', on && settings.hideOtherSellerBlocks);
   root.toggle('mpf-hide-header-links', on && settings.hideHeaderLinks);
   root.toggle('mpf-hide-footer', on && settings.hideFooter);
@@ -114,6 +115,7 @@ function processItemPage(page: ItemPage) {
   markItemCity(document, page.place, openRoute);
   applyGalleryLayout(document, settings.enabled && settings.largePhotos);
   if (settings.enabled && settings.largePhotos) fillThumbnails(document, page.images);
+  linkSellerName(document, page, settings.enabled && settings.tidySeller);
   if (history.ready && !itemRecorded) {
     itemEarlier = history.peek(page.itemId);
     history.see(page.itemId, page.priceCents);
@@ -145,6 +147,7 @@ function processItemPage(page: ItemPage) {
       undoable,
       warnings,
       earlier: showHistory && history.ready ? earlierText(itemEarlier, history.visit, page.priceCents) : undefined,
+      showPlace: settings.tidySeller,
     },
     itemActions(page),
   );
@@ -165,6 +168,7 @@ const itemActions = (page: ItemPage) => ({
     void saveSettings({ blockedSellers });
   },
   hideListing: () => void hiddenListings.add(page.itemId, page.title),
+  openRoute,
   undo: () => {
     if (hiddenListings.has(page.itemId)) void hiddenListings.remove(page.itemId);
     const index = blockedIndex(page);

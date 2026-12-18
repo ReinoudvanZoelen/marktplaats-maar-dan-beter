@@ -5,6 +5,8 @@ import {
   ago,
   applyGalleryLayout,
   fillThumbnails,
+  linkSellerName,
+  sellerPageUrl,
   bidCountText,
   earlierText,
   highestBidText,
@@ -228,5 +230,42 @@ describe('fillThumbnails', () => {
     expect(after.every(Boolean)).toBe(true);
     expect(after.slice(0, 5)).toEqual(before.slice(0, 5));
     expect(after[21]).toMatch(/\?rule=ecg_mp_eps\$_82"?\)$/);
+  });
+});
+
+describe('one seller block', () => {
+  it('shows the town in the panel, as a route link', () => {
+    const doc = dom('listing-loopband.html');
+    const p = page('listing-loopband.html');
+    const openRoute = vi.fn(() => true);
+    renderItemPanel(doc, { page: p, now: NOW, hiddenReason: null, undoable: false, warnings: [], showPlace: true }, { blockSeller: vi.fn(), hideListing: vi.fn(), undo: vi.fn(), openRoute });
+    const town = doc.querySelector<HTMLElement>('.mpf-item-panel .mpf-city')!;
+    expect(town.textContent).toBe(p.place);
+    town.click();
+    expect(openRoute).toHaveBeenCalledWith(p.place);
+  });
+
+  it('leaves the town out by default', () => {
+    const doc = dom('listing-loopband.html');
+    renderItemPanel(doc, { page: page('listing-loopband.html'), now: NOW, hiddenReason: null, undoable: false, warnings: [] }, { blockSeller: vi.fn(), hideListing: vi.fn(), undo: vi.fn() });
+    expect(doc.querySelector('.mpf-item-panel .mpf-city')).toBeNull();
+  });
+
+  it('builds the seller page address', () => {
+    expect(sellerPageUrl(1572742, 'TVL')).toBe('/u/tvl/1572742/');
+    expect(sellerPageUrl(5, 'Jan & Piet!')).toBe('/u/jan-piet/5/');
+    expect(sellerPageUrl(5, '...')).toBe('/u/verkoper/5/');
+  });
+
+  it('points the seller name to the seller page, and back', () => {
+    const doc = dom('listing-loopband.html');
+    const p = page('listing-loopband.html');
+    const link = () => doc.querySelector<HTMLAnchorElement>('#seller-sidebar-root a.hz-Link')!;
+    linkSellerName(doc, p, true);
+    expect(link().getAttribute('href')).toBe(sellerPageUrl(p.sellerId!, p.sellerName));
+    linkSellerName(doc, p, true);
+    expect(link().getAttribute('href')).toBe(sellerPageUrl(p.sellerId!, p.sellerName));
+    linkSellerName(doc, p, false);
+    expect(link().getAttribute('href')).toBe('#verkoper');
   });
 });
