@@ -1,13 +1,15 @@
 # Eerste publicatie: checklist
 
-Alles wat je nodig hebt staat in deze map: [listing.md](listing.md) (teksten), `icon-300.png`, `screenshots/` (1280×800)
-en de icoontjes in `public/icons/`. Na deze eerste keer kan een GitHub-workflow nieuwe versies automatisch uploaden.
+Alles wat je nodig hebt staat in deze map: [listing.md](listing.md) (teksten), `icon-300.png`, `screenshots/` (vier stuks,
+1280×800: zoekresultaten, "Meer", de instellingen en de advertentiepagina) en de icoontjes in `public/icons/`.
+De verkopersnamen en de profielfoto op de screenshots zijn vervangen. Na deze eerste keer kan een GitHub-workflow nieuwe versies automatisch uploaden.
 
 ## 0. Voorbereiden
 
 - [ ] `npm ci`, `npm test`, `npm run test:firefox`
-- [ ] `npm run zip` → `marktplaats-filter-<versie>.zip` (Chrome en Edge)
+- [ ] `npm run zip` → `marktplaats-filter-<versie>.zip` (Chrome en Edge; nu 0.22.0)
 - [ ] `npm run zip:firefox` → `marktplaats-filter-<versie>-firefox.zip`
+- [ ] De zips maakt de build zelf (`scripts/zip.mjs`), los van welke `tar` er op de computer staat.
 - [ ] Bronzip voor Mozilla: `git archive -o bron.zip HEAD`
 
 ## 1. Chrome Web Store

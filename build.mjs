@@ -3,7 +3,7 @@
 //   Chrome/Edge build into dist/, Firefox (--firefox) into dist-firefox/.
 import * as esbuild from 'esbuild';
 import { cpSync, mkdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { zipFolder } from './scripts/zip.mjs';
 
 const watch = process.argv.includes('--watch');
 const zip = process.argv.includes('--zip');
@@ -73,8 +73,7 @@ if (watch) {
     const { version } = JSON.parse(readFileSync('public/manifest.json', 'utf8'));
     const file = `marktplaats-filter-${version}${firefox ? '-firefox' : ''}.zip`;
     rmSync(file, { force: true });
-    // Windows ships tar.exe (bsdtar), which can write zip files.
-    execFileSync('tar', ['-a', '-c', '-f', `../${file}`, '*'], { cwd: outdir, shell: true });
+    zipFolder(outdir, file);
     console.log(`Wrote ${file}`);
   }
 }

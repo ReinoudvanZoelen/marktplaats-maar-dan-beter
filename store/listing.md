@@ -26,8 +26,18 @@ Chrome (max. 132 tekens), Edge en AMO-samenvatting. Dit is ook de `description` 
 > • Verberg één advertentie met ✕, met ongedaan maken
 > • Meerdere advertenties van dezelfde verkoper klappen in onder de eerste
 > • Waarschuwing bij verkopers met een nieuw account of zonder ervaringen
-> • Pagina's waarop alles verborgen is, worden automatisch overgeslagen
-> • Minder banners en links, en een compacte lijstweergave
+> • Minder banners, links en reclamevakken, en een compacte lijstweergave
+>
+> EINDELOOS SCROLLEN
+> • Geen paginaknoppen meer: onderaan laden de volgende pagina's vanzelf, met een scheidingslijn per pagina
+> • De zoekfilters blijven in beeld terwijl je scrolt
+> • Werkt ook met filters op afstand, postcode en datum
+>
+> DE ADVERTENTIEPAGINA
+> • Titel bovenaan en de foto's over de volle breedte, zo groot als je scherm toelaat
+> • Meteen de hele omschrijving, zonder "Lees meer"
+> • Naast de prijs: het hoogste bod, alle biedingen, de verzendkosten en hoe vaak de advertentie is bekeken
+> • Eén verkopersblok, met de woonplaats boven een brede kaart
 >
 > MEER INFORMATIE
 > • Bij elke advertentie: hoe lang de verkoper actief is, de beoordeling en het aantal ervaringen
@@ -37,6 +47,7 @@ Chrome (max. 132 tekens), Edge en AMO-samenvatting. Dit is ook de `description` 
 > • Categorieën in overzichtelijke groepen, en passende categorieën bij het zoeken
 >
 > Boven de zoekfilters zie je wat er verborgen is en waarom, met één klik toon je alles weer.
+> Kies in de instellingen een voorinstelling: Licht (alleen de ergste ruis weg), Standaard of Alles.
 >
 > PRIVACY
 > De extensie verzamelt niets en stuurt niets naar derden. Alles blijft in je browser.
@@ -67,7 +78,7 @@ Chrome (max. 132 tekens), Edge en AMO-samenvatting. Dit is ook de `description` 
 |---|---|
 | `storage` | Bewaart de instellingen van de gebruiker (geblokkeerde verkopers, trefwoorden, filters) en een lokale cache van verkopersinfo en eerder geziene advertenties. |
 | `sidePanel` | Het icoon in de werkbalk opent de instellingen in het zijpaneel, zodat de gebruiker ze kan aanpassen terwijl de zoekresultaten ernaast zichtbaar blijven. |
-| Hosttoegang `https://www.marktplaats.nl/*` | De extensie werkt alleen op marktplaats.nl: ze past de zoekresultaten aan en haalt verkoperspagina's en advertenties van dezelfde site op om informatie te tonen. |
+| Hosttoegang `https://www.marktplaats.nl/*` | De extensie werkt alleen op marktplaats.nl: ze past de zoekresultaten en advertentiepagina's aan, en haalt verkoperspagina's, advertenties en de volgende zoekpagina's van dezelfde site op om informatie te tonen en de lijst aan te vullen. |
 | Externe code | Nee. Alle code zit in het pakket. |
 
 **Gegevensgebruik:** vink niets aan bij de soorten gegevens. Vink de drie verklaringen aan (geen verkoop aan
@@ -79,4 +90,5 @@ derden, geen gebruik buiten het doel, geen kredietbeoordeling).
 > (of op https://github.com/ReinoudvanZoelen/marktplaats-maar-dan-beter).
 > Bouwen: Node 20 of nieuwer, `npm ci`, dan `npm run build:firefox`. Het resultaat staat in `dist-firefox/`.
 > Testen: open https://www.marktplaats.nl/l/doe-het-zelf-en-verbouw/ . Topadvertenties en webwinkels worden
-> ingeklapt, en boven de filters links staat een samenvatting. Er is geen account nodig.
+> ingeklapt, en boven de filters links staat een samenvatting. Scrol naar beneden: de volgende pagina's laden
+> vanzelf. Open een advertentie voor de nieuwe indeling van de advertentiepagina. Er is geen account nodig.

@@ -71,6 +71,8 @@ is: upload een zip van deze repository en verwijs naar de stappen hierboven.
 | `src/decorations.ts` | Alles wat de extensie aan een advertentie toevoegt: verkopersregel, knoppen, plaatsnaam-link, labels. |
 | `src/click-handler.ts` | Zet klikken op die toevoegingen om in acties, zonder dat de advertentie zelf opent. |
 | `src/listings.ts` | Advertentiegegevens uit JSON en uit de pagina lezen, en bepalen of een advertentie verborgen wordt. |
+| `src/infinite-scroll.ts` | Eindeloos scrollen: haalt de volgende zoekpagina op (of de zoekgegevens, bij filters na de `#`) en zet de advertenties in een eigen lijst onder die van de site. |
+| `src/listing-row.ts` | Bouwt een resultaatregel uit de zoekgegevens, met een regel van de site als sjabloon. |
 | `src/item-page.ts` | De advertentiepagina (`/v/...`): leest `window.__CONFIG__` en tekent het blok naast de prijs. |
 | `src/popup.ts` | De instellingen in de zijbalk (ook de optiepagina); instellingen staan in `chrome.storage.sync`. |
 | `src/background.ts` | Laat het icoon de zijbalk openen: het zijpaneel van Chrome en Edge, de zijbalk van Firefox, of anders de instellingen in een tabblad. |
