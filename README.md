@@ -19,7 +19,7 @@ Extensie voor Chrome, Edge en Firefox (Manifest V3, TypeScript) die de zoekresul
 - verberg banners en de strook "Ook van deze adverteerder", optioneel een compacte lijst
 - verkopersinfo bij elk resultaat: hoe lang actief, beoordeling en aantal ervaringen (per verkoper een week bewaard)
 - werkt in de lijstweergave en de fotoweergave
-- eindeloos scrollen in de lijstweergave: onderaan laden de volgende pagina's vanzelf, met een scheidingslijn per pagina, in plaats van de paginaknoppen; de filters blijven daarbij in beeld
+- eindeloos scrollen in de lijstweergave: onderaan laden de volgende pagina's vanzelf, met een scheidingslijn per pagina, in plaats van de paginaknoppen; de filters blijven daarbij in beeld. Bij filters op afstand, postcode of datum blijven de paginaknoppen, omdat de volgende pagina die filters niet meekrijgt
 - slaat pagina's over waarop alles verborgen is: kijkt vooruit via de zoek-API van de site en springt naar de eerste pagina met zichtbare resultaten
 - verborgen resultaten klappen in tot een regel van één zin; klik erop om ze toch te tonen
 - het icoon in de werkbalk opent de instellingen in een zijbalk (zijpaneel in Chrome en Edge, zijbalk in Firefox), die openblijft terwijl je zoekt en meetelt met het tabblad dat je bekijkt

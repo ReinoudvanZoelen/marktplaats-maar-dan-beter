@@ -111,6 +111,21 @@ describe('InfiniteScroll', () => {
     }
   });
 
+  it('steps aside when the search has filters after the #, which the next page would ignore', () => {
+    const scroll = new InfiniteScroll(document, { onData: () => {}, describe: () => ({}) }, () => new Promise<string>(() => {}));
+    scroll.update(true);
+    expect(scroll.active).toBe(true);
+    location.hash = '#postcode:1234AB|distanceMeters:50000';
+    try {
+      scroll.update(true);
+      expect(scroll.active).toBe(false);
+      expect(document.querySelector('.mpf-more-listings')).toBeNull();
+      expect(document.documentElement.classList.contains('mpf-infinite')).toBe(false);
+    } finally {
+      location.hash = '';
+    }
+  });
+
   it('shows that it is loading only while a page is on its way', async () => {
     let finish!: (html: string) => void;
     const scroll = new InfiniteScroll(document, { onData: () => {}, describe: () => ({}) }, (url) =>

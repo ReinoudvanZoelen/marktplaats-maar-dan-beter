@@ -102,7 +102,10 @@ export class InfiniteScroll {
 
   /** Called after every filter pass: sets up, resets after a new search, or tears down. */
   update(on: boolean) {
-    const siteList = on ? this.doc.querySelector(SITE_LIST) : null;
+    // Filters after the # (distance, postcode, "vandaag", ...) only exist in the site's own
+    // script: the HTML of the next page ignores them and would bring in the wrong listings.
+    const hashFilters = (this.doc.location?.hash ?? '').length > 1;
+    const siteList = on && !hashFilters ? this.doc.querySelector(SITE_LIST) : null;
     const search = searchKey(this.doc.location?.pathname ?? '', this.doc.location?.search ?? '');
     if (!siteList) {
       this.teardown();
