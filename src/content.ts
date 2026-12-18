@@ -65,6 +65,7 @@ function applyRootClasses() {
   root.toggle('mpf-enabled', on);
   root.toggle('mpf-hide-banners', on && settings.hideBanners);
   root.toggle('mpf-hide-admarkt', on && settings.hideAdmarkt);
+  root.toggle('mpf-full-description', on && settings.fullDescription);
   root.toggle('mpf-hide-other-sellers', on && settings.hideOtherSellerBlocks);
   root.toggle('mpf-hide-header-links', on && settings.hideHeaderLinks);
   root.toggle('mpf-hide-footer', on && settings.hideFooter);

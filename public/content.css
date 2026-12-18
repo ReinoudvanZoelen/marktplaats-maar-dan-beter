@@ -501,6 +501,20 @@ article > .mpf-group {
   cursor: help;
 }
 
+/* Listing page: the whole description, without "Lees meer" -------------------------- */
+
+/* The site caps the text at 110 px until the button is clicked. */
+.mpf-full-description [data-collapse-target="description"],
+.mpf-full-description [data-collapse-target="description"] [class*="Description-module-description"] {
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+.mpf-full-description #description-button-root {
+  display: none !important;
+}
+
 /* Panel on a listing's own page ---------------------------------------------------- */
 
 .mpf-item-panel {
