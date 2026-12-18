@@ -373,7 +373,9 @@ li.mpf-page-marker::after {
 .mpf-hide-footer #footer-container,
 .mpf-hide-footer .hz-FooterCategoryLinks,
 .mpf-hide-footer #bottom-banner-root,
-.mpf-hide-footer [class*="PopularSearchesBlock-module-root"] {
+.mpf-hide-footer [class*="PopularSearchesBlock-module-root"],
+.mpf-hide-footer [class*="LocationStatsTiles_section"],
+.mpf-hide-footer .hz-SuggestedSearches {
   display: none !important;
 }
 

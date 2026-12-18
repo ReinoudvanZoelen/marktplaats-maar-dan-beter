@@ -110,6 +110,9 @@ export class InfiniteScroll {
     }
     if (siteList !== this.siteList || search !== this.search || !this.list?.isConnected) this.reset(siteList, search);
     this.doc.documentElement.classList.toggle('mpf-infinite', true);
+    // The filter pass may just have hidden a whole page, pulling the end of the list up
+    // without any scrolling: check again.
+    if (this.state === 'idle' && this.nearEnd()) void this.loadMore();
   }
 
   private teardown() {

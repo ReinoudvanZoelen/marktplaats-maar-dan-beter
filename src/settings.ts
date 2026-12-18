@@ -25,7 +25,7 @@ export interface Settings {
   hideBanners: boolean;
   /** The help/terms/safety links at the top of every page. */
   hideHeaderLinks: boolean;
-  /** Site footer, footer category links and the banner above them. */
+  /** Site footer, footer category links, suggested searches, place tiles and the banner above them. */
   hideFooter: boolean;
   /** Show a summary of what was hidden above the search filters. */
   showSummary: boolean;

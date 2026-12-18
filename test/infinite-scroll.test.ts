@@ -84,19 +84,45 @@ describe('InfiniteScroll', () => {
     expect(document.querySelector('ul.mpf-more-listings a.coverLink')?.getAttribute('href')).toBe('/v/a/b/m9-zonder-adres');
   });
 
+  it('loads on when a filter pass leaves the end of the list in reach', async () => {
+    const fetched: string[] = [];
+    const scroll = new InfiniteScroll(document, { onData: () => {}, describe: () => ({}) }, (url) => {
+      fetched.push(url);
+      return new Promise<string>(() => {});
+    });
+    // Out of reach while setting up: nothing loads yet.
+    const status = () => document.querySelector('.mpf-infinite-status')!;
+    const far = { top: 99999 } as DOMRect;
+    const near = { top: 0 } as DOMRect;
+    let rect = far;
+    const original = HTMLElement.prototype.getBoundingClientRect;
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      return this === status() ? rect : original.call(this);
+    };
+    try {
+      scroll.update(true);
+      expect(fetched).toEqual([]);
+      // The pass hid everything that was added: the end comes up without scrolling.
+      rect = near;
+      scroll.update(true);
+      expect(fetched).toEqual(['/q/fiets/p/2/']);
+    } finally {
+      HTMLElement.prototype.getBoundingClientRect = original;
+    }
+  });
+
   it('shows that it is loading only while a page is on its way', async () => {
     let finish!: (html: string) => void;
     const scroll = new InfiniteScroll(document, { onData: () => {}, describe: () => ({}) }, (url) =>
       url === '/q/fiets/p/2/' ? new Promise<string>((resolve) => (finish = resolve)) : new Promise<string>(() => {}),
     );
+    // jsdom has no layout, so the end of the list is always in reach and loading starts at once.
     scroll.update(true);
     const status = document.querySelector('.mpf-infinite-status')!;
-    expect(status.textContent).toBe('');
-    const loading = scroll.loadMore();
     expect(status.classList.contains('mpf-loading')).toBe(true);
     expect(status.textContent).toBe('Pagina 2 laden…');
     finish(html.replace(/href="\/q\/fiets\/p\/2\/" role="button"><i/, 'href="/q/fiets/p/3/" role="button"><i'));
-    await loading;
+    await new Promise((r) => setTimeout(r, 0));
     // Page 3 never arrives, so it is still loading; page 2 is in.
     expect(status.textContent).toBe('Pagina 3 laden…');
   });
