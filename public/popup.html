@@ -36,6 +36,13 @@
           <span class="group-title">Advertenties verbergen<span class="group-hint">Reclame en webwinkels</span></span>
           <span class="count"></span>
         </summary>
+        <div class="row stacked">
+          <span class="text"><span class="title">Verborgen advertenties</span><span class="hint">Een regel laat zien wat er weg is; klik erop om de advertentie toch te zien.</span></span>
+          <div class="segmented" role="radiogroup" aria-label="Verborgen advertenties">
+            <label><input type="radio" name="hiddenStyle" value="collapse" data-setting="hiddenStyle" />Als regel tonen</label>
+            <label><input type="radio" name="hiddenStyle" value="remove" data-setting="hiddenStyle" />Helemaal weg</label>
+          </div>
+        </div>
         <label class="row">
           <span class="text"><span class="title">Topadvertenties</span><span class="hint">Betaalde advertenties die bovenaan staan.</span></span>
           <input type="checkbox" class="toggle" data-setting="hideTopAds" />
@@ -216,13 +223,6 @@
           <span class="text"><span class="title">Compacte lijst</span><span class="hint">Kleinere advertenties, zodat je er meer tegelijk ziet.</span></span>
           <input type="checkbox" class="toggle" data-setting="compactLayout" />
         </label>
-        <div class="row stacked">
-          <span class="text"><span class="title">Verborgen advertenties</span><span class="hint">Een regel laat zien wat er weg is; klik erop om de advertentie toch te zien.</span></span>
-          <div class="segmented" role="radiogroup" aria-label="Verborgen advertenties">
-            <label><input type="radio" name="hiddenStyle" value="collapse" data-setting="hiddenStyle" />Als regel tonen</label>
-            <label><input type="radio" name="hiddenStyle" value="remove" data-setting="hiddenStyle" />Helemaal weg</label>
-          </div>
-        </div>
         <div class="row footer-row">
           <span class="hint" id="hidden-listings"></span>
           <button type="button" id="clear-hidden-listings" class="button subtle" hidden>Alle weer tonen</button>
