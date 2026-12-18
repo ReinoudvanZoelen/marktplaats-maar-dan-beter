@@ -5,7 +5,7 @@ import { categoryCss, labelCategoryMenus } from './categories';
 import { handleClick } from './click-handler';
 import { HiddenListings } from './hidden-listings';
 import { ListingHistory, type SeenEntry } from './history';
-import { applyGalleryLayout, asListing, earlierText, type ItemPage, markItemCity, readItemPage as parseItemPage, renderItemPanel } from './item-page';
+import { applyGalleryLayout, asListing, earlierText, fillThumbnails, type ItemPage, markItemCity, readItemPage as parseItemPage, renderItemPanel } from './item-page';
 import { configListing, ListingDetailsStore } from './listing-details';
 import { reasonToHide, runListingPass, type PassState } from './listing-pass';
 import { extractListingData, listingFromJson, readListing, type ListingData } from './listings';
@@ -112,6 +112,7 @@ function announceStats() {
 function processItemPage(page: ItemPage) {
   markItemCity(document, page.place, openRoute);
   applyGalleryLayout(document, settings.enabled && settings.largePhotos);
+  if (settings.enabled && settings.largePhotos) fillThumbnails(document, page.images);
   if (history.ready && !itemRecorded) {
     itemEarlier = history.peek(page.itemId);
     history.see(page.itemId, page.priceCents);

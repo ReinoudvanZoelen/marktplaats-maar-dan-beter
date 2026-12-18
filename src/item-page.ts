@@ -38,6 +38,8 @@ export interface ItemPage {
   delivery?: string;
   /** e.g. { label: 'Afhaalpunt via DHL vanaf', price: '€ 3,29' }. */
   shipping: { label: string; price: string }[];
+  /** Photo addresses with "#" where the size goes: "…?rule=ecg_mp_eps$_#.jpg". */
+  images: string[];
 }
 
 const obj = (v: unknown) => (v && typeof v === 'object' ? (v as Record<string, unknown>) : {});
@@ -54,6 +56,7 @@ export function readItemPage(listing: Record<string, unknown>): ItemPage | null 
   const bidsInfo = obj(listing.bidsInfo);
   const stats = obj(listing.stats);
   const shipping = obj(listing.shippingInformation);
+  const gallery = obj(listing.gallery);
 
   const city = str(location.cityName);
   const country = str(location.countryName);
@@ -91,6 +94,7 @@ export function readItemPage(listing: Record<string, unknown>): ItemPage | null 
     shipping: labels
       .map((l) => ({ label: str(obj(l).label) ?? '', price: str(obj(l).price) ?? '' }))
       .filter((l) => l.label && l.price),
+    images: (Array.isArray(gallery.imageUrls) ? gallery.imageUrls : []).filter((u): u is string => typeof u === 'string'),
   };
 }
 
@@ -363,4 +367,32 @@ export function applyGalleryLayout(doc: Document, on: boolean) {
   });
   parts.push(actions);
   top.replaceChildren(...parts);
+}
+
+/** The site's thumbnail size: "…?rule=ecg_mp_eps$_82". */
+export const thumbnailUrl = (image: string) => image.replace(/\$_#(\.jpg)?$/, '$$_82');
+
+/**
+ * The site gives only the first five thumbnails a photo and fills the others as you click
+ * through. The wide gallery shows more at once, so fill the ones in view, and more as
+ * the row scrolls.
+ */
+export function fillThumbnails(doc: Document, images: string[]) {
+  const row = doc.querySelector<HTMLElement>(`${GALLERY} [class*="Thumbnails-module-scroll"]`);
+  if (!row || !images.length) return;
+  const fill = () => {
+    const view = row.getBoundingClientRect();
+    row.querySelectorAll<HTMLElement>('[class*="Thumbnails-module-item"]').forEach((button, i) => {
+      if (button.style.backgroundImage || !images[i]) return;
+      const box = button.getBoundingClientRect();
+      // Not laid out (a test page): fill all. Otherwise only what is in view, plus one.
+      const inView = view.width === 0 || box.left < view.right + box.width;
+      if (inView) button.style.backgroundImage = `url("${thumbnailUrl(images[i])}")`;
+    });
+  };
+  fill();
+  if (!row.dataset.mpfFill) {
+    row.dataset.mpfFill = '1';
+    row.addEventListener('scroll', fill, { passive: true });
+  }
 }

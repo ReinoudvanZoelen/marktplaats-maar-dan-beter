@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   ago,
   applyGalleryLayout,
+  fillThumbnails,
   bidCountText,
   earlierText,
   highestBidText,
@@ -13,6 +14,7 @@ import {
   readItemPage,
   renderItemPanel,
   shippingText,
+  thumbnailUrl,
 } from '../src/item-page';
 import { configListing } from '../src/listing-details';
 
@@ -206,5 +208,25 @@ describe('applyGalleryLayout', () => {
     applyGalleryLayout(doc, false);
     expect(doc.getElementById('listing-root')!.parentElement).toBe(parent);
     expect(doc.querySelector('.mpf-vip-top, .mpf-gallery-home')).toBeNull();
+  });
+});
+
+describe('fillThumbnails', () => {
+  const thumbs = (doc: Document) => [...doc.querySelectorAll<HTMLElement>('#listing-root [class*="Thumbnails-module-item"]')];
+
+  it('builds the site\'s thumbnail address', () => {
+    expect(thumbnailUrl('//images.marktplaats.com/api/v1/x/images/abc?rule=ecg_mp_eps$_#.jpg')).toBe('//images.marktplaats.com/api/v1/x/images/abc?rule=ecg_mp_eps$_82');
+  });
+
+  it('gives every thumbnail its photo, and keeps the ones the site set', () => {
+    const doc = dom('listing-many-photos.html');
+    const before = thumbs(doc).map((t) => t.style.backgroundImage);
+    expect(before.filter(Boolean)).toHaveLength(5);
+    fillThumbnails(doc, page('listing-many-photos.html').images);
+    const after = thumbs(doc).map((t) => t.style.backgroundImage);
+    expect(after).toHaveLength(22);
+    expect(after.every(Boolean)).toBe(true);
+    expect(after.slice(0, 5)).toEqual(before.slice(0, 5));
+    expect(after[21]).toMatch(/\?rule=ecg_mp_eps\$_82"?\)$/);
   });
 });
