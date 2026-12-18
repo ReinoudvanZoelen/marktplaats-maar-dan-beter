@@ -281,24 +281,27 @@ li:hover .mpf-hide-btn {
 /* Summary above the search filters ------------------------------------------------ */
 
 .mpf-summary {
-  margin: 8px 0 16px;
-  padding: 10px 12px;
-  border: 1px solid #e4e4e4;
-  border-left: 3px solid #f0a500;
-  border-radius: 4px;
-  background: #fffaf0;
-  font-size: 13px;
-  line-height: 1.5;
+  /* Styled like the filter sections below it ("Prijs", "Conditie"): no box, the
+     site's heading and text styles, a thin line to set it apart from the filters. */
+  margin: 0;
+  padding: 8px 0 16px;
+  border-bottom: 1px solid #e5e5e4;
+  font-size: 14px;
+  line-height: 20px;
   color: #2d3c4d;
 }
 
 .mpf-summary-title {
-  font-weight: 700;
-  margin-bottom: 2px;
+  padding-bottom: 8px;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
 }
 
 .mpf-summary ul {
-  margin: 6px 0;
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -309,25 +312,30 @@ li:hover .mpf-hide-btn {
   gap: 8px;
 }
 
+/* Like the counts next to filter options. */
 .mpf-summary-count {
   font-variant-numeric: tabular-nums;
-  color: #6b6b6b;
+  color: #4b6179;
 }
 
 .mpf-summary-muted {
-  color: #6b6b6b;
-  font-size: 12px;
-  margin-top: 4px;
+  margin-top: 12px;
+  color: #4b6179;
+  font-size: 13px;
+  line-height: 18px;
 }
 
 .mpf-summary-toggle {
-  margin-top: 8px;
+  margin-top: 12px;
   padding: 0;
   border: 0;
   background: none;
-  color: #0063d1;
+  color: #116db4;
   font: inherit;
   cursor: pointer;
+}
+
+.mpf-summary-toggle:hover {
   text-decoration: underline;
 }
 
@@ -461,9 +469,9 @@ article .mpf-badges {
 }
 
 .mpf-summary-history {
-  margin-top: 2px;
+  margin-top: 4px;
   color: #1d7a3a;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* One seller, many ads ------------------------------------------------------------ */
