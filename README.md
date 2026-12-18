@@ -23,7 +23,8 @@ Extensie voor Chrome, Edge en Firefox (Manifest V3, TypeScript) die de zoekresul
 - verborgen resultaten klappen in tot een regel van één zin; klik erop om ze toch te tonen
 - het icoon in de werkbalk opent de instellingen in een zijbalk (zijpaneel in Chrome en Edge, zijbalk in Firefox), die openblijft terwijl je zoekt en meetelt met het tabblad dat je bekijkt
 - op de advertentiepagina zelf, naast de prijs: het hoogste bod tegenover de vraagprijs, alle biedingen met tijd, vanaf welk bedrag je kunt bieden, de verzendkosten (of "Alleen ophalen"), hoe vaak de advertentie is bekeken en bewaard, en sinds wanneer je hem kent. Met knoppen om de advertentie te verbergen of de verkoper te blokkeren, en een melding als de advertentie in je zoekresultaten verborgen zou zijn
-- ook op de advertentiepagina: meteen de hele omschrijving zonder "Lees meer", de plaatsnaam opent de route, waarschuwing bij een nieuw verkopersaccount, en de inlog-pop-up, "Bekijk ook deze" (webwinkels) en de populaire zoektermen zijn weg
+- de advertentiepagina krijgt een nieuwe indeling: titel met Bewaar en Delen bovenaan, dan de foto's over de volle breedte (zo groot als het scherm toelaat), en daaronder de kenmerken en omschrijving met de prijs en verkoper ernaast
+- ook op de advertentiepagina: meteen de hele omschrijving zonder "Lees meer", de plaatsnaam opent de route, waarschuwing bij een nieuw verkopersaccount, en de inlog-pop-up, lege reclamevakken, "Gesponsorde producten", "Bekijk ook deze" (webwinkels) en de populaire zoektermen zijn weg
 
 ## Ontwikkelen
 

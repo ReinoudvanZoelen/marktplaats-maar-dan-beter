@@ -35,6 +35,8 @@ export interface Settings {
   itemPagePanel: boolean;
   /** On a listing's own page: the whole description, without the "Lees meer" button. */
   fullDescription: boolean;
+  /** On a listing's own page: title on top, then the photos at full width, then the rest. */
+  largePhotos: boolean;
   /** PRICE_KINDS keys (listings.ts) to hide, e.g. "Bieden" or "Zie omschrijving". */
   hiddenPriceKinds: string[];
   /** "Nieuw" on listings first seen during this visit. */
@@ -81,6 +83,7 @@ export const DEFAULT_SETTINGS: Settings = {
   expandableListings: true,
   itemPagePanel: true,
   fullDescription: true,
+  largePhotos: true,
   hiddenPriceKinds: [],
   groupCategories: true,
   categorySuggestions: true,

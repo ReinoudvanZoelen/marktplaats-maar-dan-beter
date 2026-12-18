@@ -5,7 +5,7 @@ import { categoryCss, labelCategoryMenus } from './categories';
 import { handleClick } from './click-handler';
 import { HiddenListings } from './hidden-listings';
 import { ListingHistory, type SeenEntry } from './history';
-import { asListing, earlierText, type ItemPage, markItemCity, readItemPage as parseItemPage, renderItemPanel } from './item-page';
+import { applyGalleryLayout, asListing, earlierText, type ItemPage, markItemCity, readItemPage as parseItemPage, renderItemPanel } from './item-page';
 import { configListing, ListingDetailsStore } from './listing-details';
 import { reasonToHide, runListingPass, type PassState } from './listing-pass';
 import { extractListingData, listingFromJson, readListing, type ListingData } from './listings';
@@ -66,6 +66,7 @@ function applyRootClasses() {
   root.toggle('mpf-hide-banners', on && settings.hideBanners);
   root.toggle('mpf-hide-admarkt', on && settings.hideAdmarkt);
   root.toggle('mpf-full-description', on && settings.fullDescription);
+  root.toggle('mpf-vip-layout', on && settings.largePhotos);
   root.toggle('mpf-hide-other-sellers', on && settings.hideOtherSellerBlocks);
   root.toggle('mpf-hide-header-links', on && settings.hideHeaderLinks);
   root.toggle('mpf-hide-footer', on && settings.hideFooter);
@@ -110,6 +111,7 @@ function announceStats() {
 
 function processItemPage(page: ItemPage) {
   markItemCity(document, page.place, openRoute);
+  applyGalleryLayout(document, settings.enabled && settings.largePhotos);
   if (history.ready && !itemRecorded) {
     itemEarlier = history.peek(page.itemId);
     history.see(page.itemId, page.priceCents);

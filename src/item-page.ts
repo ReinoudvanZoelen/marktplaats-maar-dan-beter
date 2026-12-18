@@ -309,3 +309,58 @@ export function markItemCity(doc: Document, place: string | undefined, onClick: 
     });
   }
 }
+
+// --- Layout: title and Bewaar/Delen on top, the photos at full width ---
+
+const GALLERY = '#listing-root';
+const SIDEBAR = '#seller-sidebar-root';
+const SITE_ACTIONS = '[class*="ListingHeader-module-actions"] button';
+
+/**
+ * Puts the photos above both columns, under a title bar of our own. The photos are a
+ * separate React root (#listing-root), so moving its container is safe; the title and
+ * buttons belong to the sidebar's root, so the bar holds copies that press the originals.
+ */
+export function applyGalleryLayout(doc: Document, on: boolean) {
+  const content = doc.querySelector('.hz-Page-content');
+  const main = content?.querySelector(':scope > .hz-Page-element--main');
+  const gallery = doc.querySelector(GALLERY);
+  const sidebar = doc.querySelector(SIDEBAR);
+  let top = doc.querySelector<HTMLElement>('.mpf-vip-top');
+  let home = doc.querySelector('.mpf-gallery-home');
+
+  if (!on || !content || !main || !gallery || !sidebar) {
+    // Put the photos back where the site had them.
+    if (gallery && home) home.replaceWith(gallery);
+    else home?.remove();
+    top?.remove();
+    return;
+  }
+
+  if (!home) {
+    home = Object.assign(doc.createElement('span'), { className: 'mpf-gallery-home', hidden: true });
+    gallery.before(home);
+  }
+  if (!top) top = Object.assign(doc.createElement('div'), { className: 'mpf-vip-top' });
+  if (main.previousElementSibling !== gallery || gallery.previousElementSibling !== top) main.before(top, gallery);
+
+  // Copies of the site's title and buttons, redrawn when the originals change
+  // (Bewaar turns into Bewaard).
+  const title = sidebar.querySelector('h1');
+  const buttons = [...sidebar.querySelectorAll<HTMLElement>(SITE_ACTIONS)];
+  const key = [title?.outerHTML, ...buttons.map((b) => b.outerHTML)].join('');
+  if (top.dataset.key === key) return;
+  top.dataset.key = key;
+  const parts: Node[] = [];
+  if (title) parts.push(title.cloneNode(true));
+  const actions = Object.assign(doc.createElement('div'), { className: 'mpf-vip-actions' });
+  buttons.forEach((button, i) => {
+    const copy = button.cloneNode(true) as HTMLElement;
+    copy.removeAttribute('id');
+    // Look the original up on click: React may have replaced it since.
+    copy.addEventListener('click', () => doc.querySelectorAll<HTMLElement>(`${SIDEBAR} ${SITE_ACTIONS}`)[i]?.click());
+    actions.append(copy);
+  });
+  parts.push(actions);
+  top.replaceChildren(...parts);
+}

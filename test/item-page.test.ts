@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import {
   ago,
+  applyGalleryLayout,
   bidCountText,
   earlierText,
   highestBidText,
@@ -165,5 +166,45 @@ describe('markItemCity', () => {
     expect(label.textContent).toBe('Veldhoven');
     label.click();
     expect(open).toHaveBeenCalledWith('Veldhoven, Nederland');
+  });
+});
+
+describe('applyGalleryLayout', () => {
+  it('puts the title bar and the photos above both columns', () => {
+    const doc = dom('listing-loopband.html');
+    applyGalleryLayout(doc, true);
+    const content = doc.querySelector('.hz-Page-content')!;
+    const top = content.querySelector(':scope > .mpf-vip-top')!;
+    expect(top.nextElementSibling?.id).toBe('listing-root');
+    expect(top.nextElementSibling?.nextElementSibling?.classList.contains('hz-Page-element--main')).toBe(true);
+    expect(top.querySelector('h1')?.textContent).toBe('Dreaver Loopband - Zo goed als nieuw');
+    expect([...top.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Bewaar', 'Delen']);
+  });
+
+  it('lets the copied buttons press the site\'s own', () => {
+    const doc = dom('listing-loopband.html');
+    applyGalleryLayout(doc, true);
+    const share = vi.fn();
+    doc.querySelectorAll('#seller-sidebar-root [class*="ListingHeader-module-actions"] button')[1].addEventListener('click', share);
+    doc.querySelectorAll<HTMLButtonElement>('.mpf-vip-top button')[1].click();
+    expect(share).toHaveBeenCalledOnce();
+  });
+
+  it('changes nothing on a second pass', () => {
+    const doc = dom('listing-loopband.html');
+    applyGalleryLayout(doc, true);
+    const h1 = doc.querySelector('.mpf-vip-top h1');
+    applyGalleryLayout(doc, true);
+    expect(doc.querySelector('.mpf-vip-top h1')).toBe(h1);
+    expect(doc.querySelectorAll('.mpf-vip-top, .mpf-gallery-home')).toHaveLength(2);
+  });
+
+  it('puts everything back when switched off', () => {
+    const doc = dom('listing-loopband.html');
+    const parent = doc.getElementById('listing-root')!.parentElement;
+    applyGalleryLayout(doc, true);
+    applyGalleryLayout(doc, false);
+    expect(doc.getElementById('listing-root')!.parentElement).toBe(parent);
+    expect(doc.querySelector('.mpf-vip-top, .mpf-gallery-home')).toBeNull();
   });
 });

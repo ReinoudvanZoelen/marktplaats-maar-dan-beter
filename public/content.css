@@ -111,6 +111,16 @@ li:hover .mpf-hide-btn {
   display: none !important;
 }
 
+/* Banner slots on listing pages. The outside banners stay: they are columns of the page grid. */
+.mpf-hide-banners #top-banner-root,
+.mpf-hide-banners #mid-banner-root,
+.mpf-hide-banners #btn1-banner-root,
+.mpf-hide-banners #btn2-banner-root,
+.mpf-hide-banners #right-banner-root,
+.mpf-hide-banners #adsense-root {
+  display: none !important;
+}
+
 /* The log-in pop-up on listing pages. */
 .mpf-hide-banners .hz-LoginNudgeWrapper {
   display: none !important;
@@ -513,6 +523,51 @@ article > .mpf-group {
 
 .mpf-full-description #description-button-root {
   display: none !important;
+}
+
+/* Listing page layout: title, full-width photos, then the two columns --------------- */
+
+.mpf-vip-top {
+  display: none;
+}
+
+/* From the site's medium breakpoint up, where it shows two columns. */
+@media (min-width: 768px) {
+  .mpf-vip-layout .mpf-vip-top {
+    display: flex;
+    flex: 0 0 100%;
+    align-items: center;
+    gap: 16px;
+    padding: 4px 0 12px;
+  }
+
+  .mpf-vip-layout .mpf-vip-top h1 {
+    flex: 1;
+    margin: 0;
+  }
+
+  .mpf-vip-actions {
+    display: flex;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .mpf-vip-layout .hz-Page-content > #listing-root {
+    flex: 0 0 100%;
+    max-width: 100%;
+    margin-bottom: 16px;
+  }
+
+  /* 4:3 at full width is taller than most screens: keep the photo in view. */
+  .mpf-vip-layout #listing-root [class*="Carousel-module-component"] {
+    max-height: calc(100vh - 230px);
+    min-height: 320px;
+  }
+
+  .mpf-vip-layout #seller-sidebar-root [class*="ListingHeader-module-actionsContainer"],
+  .mpf-vip-layout #seller-sidebar-root h1 {
+    display: none !important;
+  }
 }
 
 /* Panel on a listing's own page ---------------------------------------------------- */
