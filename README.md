@@ -21,6 +21,8 @@ Extensie voor Chrome, Edge en Firefox (Manifest V3, TypeScript) die de zoekresul
 - werkt in de lijstweergave en de fotoweergave
 - slaat pagina's over waarop alles verborgen is: kijkt vooruit via de zoek-API van de site en springt naar de eerste pagina met zichtbare resultaten
 - verborgen resultaten klappen in tot een regel van één zin; klik erop om ze toch te tonen
+- op de advertentiepagina zelf, naast de prijs: het hoogste bod tegenover de vraagprijs, alle biedingen met tijd, vanaf welk bedrag je kunt bieden, de verzendkosten (of "Alleen ophalen"), hoe vaak de advertentie is bekeken en bewaard, en sinds wanneer je hem kent. Met knoppen om de advertentie te verbergen of de verkoper te blokkeren, en een melding als de advertentie in je zoekresultaten verborgen zou zijn
+- ook op de advertentiepagina: de plaatsnaam opent de route, waarschuwing bij een nieuw verkopersaccount, en de inlog-pop-up, "Bekijk ook deze" (webwinkels) en de populaire zoektermen zijn weg
 
 ## Ontwikkelen
 
@@ -64,6 +66,7 @@ is: upload een zip van deze repository en verwijs naar de stappen hierboven.
 | `src/decorations.ts` | Alles wat de extensie aan een advertentie toevoegt: verkopersregel, knoppen, plaatsnaam-link, labels. |
 | `src/click-handler.ts` | Zet klikken op die toevoegingen om in acties, zonder dat de advertentie zelf opent. |
 | `src/listings.ts` | Advertentiegegevens uit JSON en uit de pagina lezen, en bepalen of een advertentie verborgen wordt. |
+| `src/item-page.ts` | De advertentiepagina (`/v/...`): leest `window.__CONFIG__` en tekent het blok naast de prijs. |
 | `src/popup.ts` | De instellingen (ook de optiepagina); instellingen staan in `chrome.storage.sync`. |
 | `public/content.css` | Verbergen, ingeklapte regels en opmaak. |
 | `scripts/make-icons.py` | Tekent het icoon (`public/icons/`, `store/icon-300.png`); nodig: Pillow. |

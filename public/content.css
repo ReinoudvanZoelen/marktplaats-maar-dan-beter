@@ -111,6 +111,16 @@ li:hover .mpf-hide-btn {
   display: none !important;
 }
 
+/* The log-in pop-up on listing pages. */
+.mpf-hide-banners .hz-LoginNudgeWrapper {
+  display: none !important;
+}
+
+/* "Bekijk ook deze" on listing pages: webshop ads only. */
+.mpf-hide-admarkt .AdmarktSimilarItemsContainer {
+  display: none !important;
+}
+
 /* Compact layout. The site sizes each row by its 223x167 photo plus 48px of margin, and
    pads the text column with large fixed gaps; a smaller photo and no gaps halve the row. */
 .mpf-compact [class*="hz-Listing-sub-images"],
@@ -253,7 +263,8 @@ li:hover .mpf-hide-btn {
 .mpf-hide-footer .hz-Page-footer,
 .mpf-hide-footer #footer-container,
 .mpf-hide-footer .hz-FooterCategoryLinks,
-.mpf-hide-footer #bottom-banner-root {
+.mpf-hide-footer #bottom-banner-root,
+.mpf-hide-footer [class*="PopularSearchesBlock-module-root"] {
   display: none !important;
 }
 
@@ -488,4 +499,91 @@ article > .mpf-group {
   color: #b05a00;
   font-weight: 600;
   cursor: help;
+}
+
+/* Panel on a listing's own page ---------------------------------------------------- */
+
+.mpf-item-panel {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid #e4e4e4;
+  border-left: 3px solid #3c91e6;
+  border-radius: 4px;
+  background: #f7fbff;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #2d3c4d;
+}
+
+.mpf-item-panel dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.mpf-item-panel dt {
+  color: #6b6b6b;
+}
+
+.mpf-item-panel dd {
+  margin: 0;
+}
+
+.mpf-item-strong {
+  font-weight: 700;
+}
+
+.mpf-item-panel summary {
+  cursor: pointer;
+  color: #0063d1;
+}
+
+.mpf-item-panel ol {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mpf-item-panel li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mpf-item-muted {
+  color: #6b6b6b;
+}
+
+.mpf-item-warn {
+  color: #b8481a;
+  font-weight: 600;
+}
+
+.mpf-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e4e4e4;
+}
+
+.mpf-item-actions button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #0063d1;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mpf-item-actions button:hover {
+  text-decoration: underline;
+}
+
+.mpf-item-hidden {
+  color: #b8481a;
 }

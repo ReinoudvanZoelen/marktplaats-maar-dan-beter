@@ -4,13 +4,15 @@ import { isSearchInput, renderCategorySuggestions } from './category-suggestions
 import { categoryCss, labelCategoryMenus } from './categories';
 import { handleClick } from './click-handler';
 import { HiddenListings } from './hidden-listings';
-import { ListingHistory } from './history';
-import { ListingDetailsStore } from './listing-details';
+import { ListingHistory, type SeenEntry } from './history';
+import { asListing, earlierText, type ItemPage, markItemCity, readItemPage as parseItemPage, renderItemPanel } from './item-page';
+import { configListing, ListingDetailsStore } from './listing-details';
 import { reasonToHide, runListingPass, type PassState } from './listing-pass';
 import { extractListingData, listingFromJson, readListing, type ListingData } from './listings';
 import { LISTINGS_MESSAGE, type Stats, type StatsRequest } from './messages';
 import { routeUrl } from './route';
 import { SellerInfoStore } from './seller-info';
+import { trustWarnings } from './seller-trust';
 import { renderSummary } from './summary';
 import { addBlockedSeller, DEFAULT_SETTINGS, loadSettings, onSettingsChanged, saveSettings, type Settings } from './settings';
 
@@ -37,6 +39,10 @@ const hiddenListings = new HiddenListings();
 let categoryIndex: CategoryEntry[] | undefined;
 /** The site's last search API request, reused by auto-skip to look ahead. */
 let lastSearchUrl: string | undefined;
+/** On a listing's own page: its data, and what our history knew before this page recorded it. */
+let itemPage: ItemPage | null = null;
+let itemEarlier: SeenEntry | undefined;
+let itemRecorded = false;
 
 const passState = (): PassState => ({
   settings,
@@ -58,6 +64,7 @@ function applyRootClasses() {
   const on = settings.enabled;
   root.toggle('mpf-enabled', on);
   root.toggle('mpf-hide-banners', on && settings.hideBanners);
+  root.toggle('mpf-hide-admarkt', on && settings.hideAdmarkt);
   root.toggle('mpf-hide-other-sellers', on && settings.hideOtherSellerBlocks);
   root.toggle('mpf-hide-header-links', on && settings.hideHeaderLinks);
   root.toggle('mpf-hide-footer', on && settings.hideFooter);
@@ -83,6 +90,73 @@ function process() {
     searchUrl: lastSearchUrl,
     isVisible: (json) => reasonToHide(listingFromJson(json), state) === null,
   });
+  if (itemPage) processItemPage(itemPage);
+}
+
+function processItemPage(page: ItemPage) {
+  markItemCity(document, page.place, openRoute);
+  if (history.ready && !itemRecorded) {
+    itemEarlier = history.peek(page.itemId);
+    history.see(page.itemId, page.priceCents);
+    itemRecorded = true;
+  }
+  if (!settings.enabled || !settings.itemPagePanel) {
+    renderItemPanel(document, null, itemActions(page));
+    return;
+  }
+
+  const description = document.querySelector('[data-collapsable="description"]')?.textContent ?? '';
+  const hiddenReason = reasonToHide(asListing(page, description), passState());
+  const undoable = hiddenListings.has(page.itemId) || isBlocked(page);
+
+  let warnings: string[] = [];
+  if (settings.sellerTrust !== 'off' && page.sellerId !== undefined) {
+    // Until the seller page is loaded, judge the account age from this page only.
+    const info = sellerInfo.get(page.sellerId) ?? { activeFor: page.activeFor, reviewCount: 1 };
+    warnings = trustWarnings(info, { noReviews: settings.trustNoReviews, minAccountMonths: settings.trustMinAccountMonths });
+  }
+  const showHistory = settings.markNewListings || settings.showPriceDrops;
+
+  renderItemPanel(
+    document,
+    {
+      page,
+      now: Date.now(),
+      hiddenReason,
+      undoable,
+      warnings,
+      earlier: showHistory && history.ready ? earlierText(itemEarlier, history.visit, page.priceCents) : undefined,
+    },
+    itemActions(page),
+  );
+}
+
+const isBlocked = (page: ItemPage) => blockedIndex(page) >= 0;
+
+function blockedIndex(page: ItemPage) {
+  const name = page.sellerName.trim().toLocaleLowerCase('nl');
+  return settings.blockedSellers.findIndex((s) =>
+    s.id !== undefined && page.sellerId !== undefined ? s.id === page.sellerId : s.name.trim().toLocaleLowerCase('nl') === name,
+  );
+}
+
+const itemActions = (page: ItemPage) => ({
+  blockSeller: () => {
+    const blockedSellers = addBlockedSeller(settings.blockedSellers, { id: page.sellerId, name: page.sellerName });
+    void saveSettings({ blockedSellers });
+  },
+  hideListing: () => void hiddenListings.add(page.itemId, page.title),
+  undo: () => {
+    if (hiddenListings.has(page.itemId)) void hiddenListings.remove(page.itemId);
+    const index = blockedIndex(page);
+    if (index >= 0) void saveSettings({ blockedSellers: settings.blockedSellers.filter((_, i) => i !== index) });
+  },
+});
+
+function openRoute(place: string): boolean {
+  if (!settings.enabled || !settings.cityRoutes) return false;
+  window.open(routeUrl(place, settings.routeOrigin), '_blank', 'noopener');
+  return true;
 }
 
 let scheduled = false;
@@ -135,11 +209,7 @@ document.addEventListener(
         toggle(openSellers, key);
         process();
       },
-      openRoute: (place) => {
-        if (!settings.enabled || !settings.cityRoutes) return false;
-        window.open(routeUrl(place, settings.routeOrigin), '_blank', 'noopener');
-        return true;
-      },
+      openRoute,
       hideListing: (li) => void hideListing(li),
       blockSeller: (li) => void blockSellerOf(li),
       reveal: (li) => {
@@ -207,8 +277,15 @@ function readNextData() {
 const categoryStyle = Object.assign(document.createElement('style'), { textContent: categoryCss() });
 document.documentElement.append(categoryStyle);
 
+function readItemPage() {
+  if (!location.pathname.startsWith('/v/')) return;
+  const script = [...document.scripts].find((s) => s.textContent?.includes('window.__CONFIG__'));
+  if (script?.textContent) itemPage = parseItemPage(configListing(script.textContent));
+}
+
 function start() {
   readNextData();
+  readItemPage();
   process();
   // Our own edits (classes, buttons) also trigger this; process() is idempotent and cheap.
   new MutationObserver(scheduleProcess).observe(document.body, { childList: true, subtree: true });

@@ -84,7 +84,8 @@ export class ListingHistory {
   private trackingSince = 0;
   private readonly changed = new Set<string>();
   private timer: ReturnType<typeof setTimeout> | undefined;
-  private readonly visit = visitStart();
+  /** Start of the current visit (ms). */
+  readonly visit = visitStart();
   ready = false;
 
   async load() {
@@ -94,6 +95,11 @@ export class ListingHistory {
     this.trackingSince = stored?.trackingSince ?? Date.now();
     if (!stored) await chrome.storage.local.set({ [STORAGE_KEY]: { trackingSince: this.trackingSince, items: {} } });
     this.ready = true;
+  }
+
+  /** What we knew about a listing, without recording a sighting. */
+  peek(itemId: string): SeenEntry | undefined {
+    return this.items[itemId];
   }
 
   get size() {

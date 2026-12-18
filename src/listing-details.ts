@@ -21,6 +21,20 @@ function textWithBreaks(el: Element): string {
   return (copy.textContent ?? '').replace(/\n{3,}/g, '\n\n').trim();
 }
 
+/**
+ * The listing object of window.__CONFIG__ in a listing page's HTML, or in the text of the
+ * script that sets it. Empty when there is none.
+ */
+export function configListing(html: string): Record<string, unknown> {
+  const config = /window\.__CONFIG__\s*=\s*(\{.*?\});\s*(?:<\/script>|$)/s.exec(html);
+  try {
+    if (config) return (JSON.parse(config[1]).listing ?? {}) as Record<string, unknown>;
+  } catch {
+    // Not valid JSON: no data.
+  }
+  return {};
+}
+
 /** Reads a listing page (/v/...). Returns null when it holds no listing. */
 export function parseListingPage(html: string): ListingDetails | null {
   const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -34,13 +48,7 @@ export function parseListingPage(html: string): ListingDetails | null {
   }
 
   // The page's own data: bids and statistics.
-  let listing: Record<string, unknown> = {};
-  const config = /window\.__CONFIG__\s*=\s*(\{.*?\});\s*<\/script>/s.exec(html);
-  try {
-    if (config) listing = (JSON.parse(config[1]).listing ?? {}) as Record<string, unknown>;
-  } catch {
-    // Keep what the HTML gave us.
-  }
+  const listing = configListing(html);
   if (!descriptionEl && !listing.itemId) return null;
 
   const bids = ((listing.bidsInfo as { bids?: { value?: number }[] } | undefined)?.bids ?? []).filter(
@@ -58,7 +66,7 @@ export function parseListingPage(html: string): ListingDetails | null {
   };
 }
 
-const euro = (cents: number) =>
+export const euro = (cents: number) =>
   new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', minimumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);
 
 /** One line with bids and statistics: "Hoogste bod € 400 (3 biedingen) · 712× bekeken · ...". */

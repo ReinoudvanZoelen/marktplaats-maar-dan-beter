@@ -31,6 +31,8 @@ export interface Settings {
   showSummary: boolean;
   /** A "Meer" button per listing that loads the full description, specs and bids. */
   expandableListings: boolean;
+  /** On a listing's own page: bids, shipping, statistics and seller actions near the price. */
+  itemPagePanel: boolean;
   /** PRICE_KINDS keys (listings.ts) to hide, e.g. "Bieden" or "Zie omschrijving". */
   hiddenPriceKinds: string[];
   /** "Nieuw" on listings first seen during this visit. */
@@ -75,6 +77,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hideFooter: true,
   showSummary: true,
   expandableListings: true,
+  itemPagePanel: true,
   hiddenPriceKinds: [],
   groupCategories: true,
   categorySuggestions: true,
