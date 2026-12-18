@@ -6,8 +6,9 @@ const SITE_LIST = 'ul.hz-Listings--list-view';
 const NEXT_LINK = '.hz-PaginationControls a[aria-label="Volgende"][href]';
 /** Start loading this far before the end of the list. */
 const MARGIN_PX = 1500;
-/** Pages in a row that added nothing to see before we stop and ask. */
-const MAX_EMPTY_PAGES = 10;
+/** After a failed load, wait this long before trying again; doubles up to the maximum. */
+const RETRY_MS = 2000;
+const MAX_RETRY_MS = 30_000;
 
 export interface FetchedPage {
   /** The page's listing rows, ready to append to this document. */
@@ -41,8 +42,6 @@ export function parsePage(html: string, doc: Document): FetchedPage {
 }
 
 export interface InfiniteContext {
-  /** Whether a listing row would be visible after filtering. */
-  isVisible(li: HTMLElement): boolean;
   /** New page data to learn seller ids from. */
   onData(data: unknown): void;
   /** The listing's id (the same one can come back on later pages) and its address. */
@@ -69,7 +68,7 @@ function makeClickable(li: HTMLElement, url: string | undefined) {
   });
 }
 
-type State = 'idle' | 'loading' | 'paused' | 'end' | 'error';
+type State = 'idle' | 'loading' | 'end' | 'error';
 
 export class InfiniteScroll {
   private list: HTMLUListElement | null = null;
@@ -79,7 +78,10 @@ export class InfiniteScroll {
   private next: string | null = null;
   private page = 1;
   private state: State = 'idle';
-  private emptyInARow = 0;
+  /** Pages fetched for this search; a "next" link back to one of them ends the list. */
+  private fetched = new Set<string>();
+  private retryMs = RETRY_MS;
+  private retryTimer: ReturnType<typeof setTimeout> | undefined;
   private seen = new Set<string>();
   private onScroll: (() => void) | null = null;
 
@@ -116,6 +118,7 @@ export class InfiniteScroll {
       this.doc.defaultView?.removeEventListener('resize', this.onScroll);
     }
     this.onScroll = null;
+    clearTimeout(this.retryTimer);
     this.list?.remove();
     this.status?.remove();
     this.list = this.status = this.siteList = null;
@@ -129,7 +132,8 @@ export class InfiniteScroll {
     this.next = this.doc.querySelector<HTMLAnchorElement>(NEXT_LINK)?.getAttribute('href') ?? null;
     this.page = currentPage(this.doc.location?.pathname ?? '');
     this.state = this.next ? 'idle' : 'end';
-    this.emptyInARow = 0;
+    this.retryMs = RETRY_MS;
+    this.fetched = new Set();
     this.seen = new Set([...siteList.querySelectorAll('li.hz-Listing')].map((li) => this.ctx.describe(li).key).filter((k): k is string => !!k));
 
     this.list = Object.assign(this.doc.createElement('ul'), { className: 'hz-Listings hz-Listings--list-view mpf-more-listings' });
@@ -162,7 +166,8 @@ export class InfiniteScroll {
     this.state = 'loading';
     this.renderStatus();
     try {
-      const page = parsePage(await this.fetchHtml(this.next), this.doc);
+      const url = this.next;
+      const page = parsePage(await this.fetchHtml(url), this.doc);
       if (this.list !== list) return; // a new search started meanwhile
       this.ctx.onData(page.data);
       this.page++;
@@ -176,11 +181,22 @@ export class InfiniteScroll {
       const marker = Object.assign(this.doc.createElement('li'), { className: 'mpf-page-marker', textContent: `Pagina ${this.page}` });
       list.append(marker, ...fresh);
       this.next = page.next;
-      this.emptyInARow = fresh.some((li) => this.ctx.isVisible(li)) ? 0 : this.emptyInARow + 1;
-      this.state = !this.next ? 'end' : this.emptyInARow >= MAX_EMPTY_PAGES ? 'paused' : 'idle';
+      this.fetched.add(url);
+      if (this.next && this.fetched.has(this.next)) this.next = null;
+      this.state = this.next ? 'idle' : 'end';
+      this.retryMs = RETRY_MS;
     } catch {
       if (this.list !== list) return;
+      // Try again by itself, a little later each time (the connection may be gone for a while).
       this.state = 'error';
+      clearTimeout(this.retryTimer);
+      this.retryTimer = setTimeout(() => {
+        if (this.list !== list || this.state !== 'error') return;
+        this.state = 'idle';
+        this.renderStatus();
+        if (this.nearEnd()) void this.loadMore();
+      }, this.retryMs);
+      this.retryMs = Math.min(this.retryMs * 2, MAX_RETRY_MS);
     }
     this.renderStatus();
     // Pages that added nothing to see leave the end in reach: the observer won't fire again.
@@ -196,15 +212,6 @@ export class InfiniteScroll {
   private renderStatus() {
     const status = this.status;
     if (!status) return;
-    const button = (label: string) => {
-      const b = Object.assign(this.doc.createElement('button'), { type: 'button', className: 'mpf-infinite-more', textContent: label });
-      b.addEventListener('click', () => {
-        this.emptyInARow = 0;
-        this.state = 'idle';
-        void this.loadMore();
-      });
-      return b;
-    };
     const text = (t: string) => Object.assign(this.doc.createElement('span'), { textContent: t });
     status.classList.toggle('mpf-loading', this.state === 'loading');
     if (this.state === 'loading') {
@@ -213,8 +220,7 @@ export class InfiniteScroll {
       status.replaceChildren(spinner, text(`Pagina ${this.page + 1} laden…`));
     }
     else if (this.state === 'end') status.replaceChildren(text(this.list?.children.length ? 'Dit waren alle advertenties.' : ''));
-    else if (this.state === 'paused') status.replaceChildren(text(`${MAX_EMPTY_PAGES} pagina's achter elkaar hadden alleen verborgen advertenties.`), button('Verder zoeken'));
-    else if (this.state === 'error') status.replaceChildren(text('Laden lukte niet.'), button('Opnieuw proberen'));
+    else if (this.state === 'error') status.replaceChildren(text('Laden lukte niet; zo meteen opnieuw…'));
     // Idle: nothing to show until the next page is actually on its way.
     else status.replaceChildren();
   }

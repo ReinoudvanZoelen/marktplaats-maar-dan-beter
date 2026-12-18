@@ -1,6 +1,6 @@
 {
   "name": "marktplaats-filter",
-  "version": "0.21.2",
+  "version": "0.21.3",
   "private": true,
   "description": "Browser extension that cleans up Marktplaats search results: hide ads, block sellers and keywords.",
   "license": "MIT",

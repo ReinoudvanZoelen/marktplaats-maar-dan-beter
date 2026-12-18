@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { InfiniteScroll, parsePage, searchKey } from '../src/infinite-scroll';
 
 // A real search result page for "fiets", saved from marktplaats.nl.
@@ -35,7 +35,7 @@ describe('InfiniteScroll', () => {
     const data: unknown[] = [];
     const scroll = new InfiniteScroll(
       document,
-      { isVisible: () => true, onData: (d) => data.push(d), describe: (li) => ({ key: keyOf(li), url: hrefOf(li) }) },
+      { onData: (d) => data.push(d), describe: (li) => ({ key: keyOf(li), url: hrefOf(li) }) },
       async (url) => {
         fetched.push(url);
         if (!(url in pages)) throw new Error('404');
@@ -76,7 +76,7 @@ describe('InfiniteScroll', () => {
     const page2 = html.replace(/<ul class="hz-Listings hz-Listings--list-view listings-container">[\s\S]*?<\/ul>/, `<ul class="hz-Listings hz-Listings--list-view listings-container">${bare.outerHTML}</ul>`);
     const scroll = new InfiniteScroll(
       document,
-      { isVisible: () => true, onData: () => {}, describe: (li) => (li.textContent === 'Zonder adres' ? { key: 'm9', url: '/v/a/b/m9-zonder-adres' } : { key: keyOf(li) }) },
+      { onData: () => {}, describe: (li) => (li.textContent === 'Zonder adres' ? { key: 'm9', url: '/v/a/b/m9-zonder-adres' } : { key: keyOf(li) }) },
       async (url) => (url === '/q/fiets/p/2/' ? page2 : Promise.reject(new Error('404'))),
     );
     scroll.update(true);
@@ -86,7 +86,7 @@ describe('InfiniteScroll', () => {
 
   it('shows that it is loading only while a page is on its way', async () => {
     let finish!: (html: string) => void;
-    const scroll = new InfiniteScroll(document, { isVisible: () => true, onData: () => {}, describe: () => ({}) }, (url) =>
+    const scroll = new InfiniteScroll(document, { onData: () => {}, describe: () => ({}) }, (url) =>
       url === '/q/fiets/p/2/' ? new Promise<string>((resolve) => (finish = resolve)) : new Promise<string>(() => {}),
     );
     scroll.update(true);
@@ -101,15 +101,20 @@ describe('InfiniteScroll', () => {
     expect(status.textContent).toBe('Pagina 3 laden…');
   });
 
-  it('says when a page could not be loaded, and can try again', async () => {
-    const { scroll, fetched } = setup({});
-    scroll.update(true);
-    await scroll.loadMore();
-    const status = document.querySelector('.mpf-infinite-status')!;
-    expect(status.textContent).toContain('Laden lukte niet.');
-    status.querySelector('button')!.click();
-    await Promise.resolve();
-    expect(fetched).toHaveLength(2);
+  it('tries again by itself when a page could not be loaded', async () => {
+    vi.useFakeTimers();
+    try {
+      const { scroll, fetched } = setup({});
+      scroll.update(true);
+      await scroll.loadMore();
+      const status = document.querySelector('.mpf-infinite-status')!;
+      expect(status.textContent).toBe('Laden lukte niet; zo meteen opnieuw…');
+      expect(status.querySelector('button')).toBeNull();
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(fetched).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('starts over when the search changes, and goes away when switched off', () => {

@@ -95,7 +95,6 @@ function process() {
   announceStats();
   renderSummary({ stats, settings, showingAll });
   infinite ??= new InfiniteScroll(document, {
-    isVisible: (li) => reasonToHide(readListing(li, listingData), passState()) === null,
     onData: (data) => extractListingData(data, listingData),
     describe: (li) => {
       const { itemId, url } = readListing(li, listingData);

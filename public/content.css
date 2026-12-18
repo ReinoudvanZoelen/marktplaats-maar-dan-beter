@@ -307,20 +307,6 @@ li.mpf-page-marker::after {
   }
 }
 
-.mpf-infinite-more {
-  padding: 8px 16px;
-  border: 1px solid #116db4;
-  border-radius: 8px;
-  background: none;
-  color: #116db4;
-  font: inherit;
-  cursor: pointer;
-}
-
-.mpf-infinite-more:hover {
-  background: #eef5fb;
-}
-
 /* Auto-skip notice ------------------------------------------------------------ */
 
 #mpf-notice {
