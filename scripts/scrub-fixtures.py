@@ -30,7 +30,9 @@ def main(folder):
 
     # Already scrubbed names and ids stay as they are, so the script can run again on new pages.
     is_fake_name = lambda n: re.fullmatch(r'Verkoper \d+', n)
-    names = sorted({m for p in NAME_PATTERNS for m in re.findall(p, everything) if m and not is_fake_name(m)})
+    # A name like "." identifies nobody, and replacing it would hit unrelated text.
+    names = sorted({m for p in NAME_PATTERNS for m in re.findall(p, everything)
+                    if re.search(r'\w', m) and not is_fake_name(m)})
     ids = sorted({m for p in ID_PATTERNS for m in re.findall(p, everything) if not m.startswith('9000')})
     last_name = max((int(n) for n in re.findall(r'Verkoper (\d+)', everything)), default=0)
     last_id = max((int(i) - 90000000 for i in re.findall(r'\b9000\d{4}\b', everything)), default=0)
@@ -58,7 +60,8 @@ def main(folder):
         text = text.replace('2223XN', '1234AB')
         # Phone numbers written in ad texts.
         text = re.sub(r'(?<![\w.])(?:06[ -]?\d{8}|0\d{2}[ -]\d{3}[ -]?\d{4}|0\d{2}-\d{7}|\+31[ -]?\d[\d -]{8,11}\d)(?!\d)', '012 345 6789', text)
-        f.write_bytes(text.encode('utf-8'))
+        if text != texts[f]:
+            f.write_bytes(text.encode('utf-8'))
 
     print(f'{len(name_map)} names, {len(id_map)} ids')
     for real in name_map:
