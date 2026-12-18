@@ -22,6 +22,7 @@ beforeEach(() => {
 });
 
 const state = (patch: Partial<Omit<PassState, 'settings'>> & { settings?: Partial<Settings> } = {}): PassState => ({
+  sellerPage: false,
   listingData,
   revealed: new Set(),
   showingAll: false,
@@ -136,6 +137,12 @@ describe('folding a seller with many ads', () => {
     runListingPass(document, state({ settings: { collapseSellerListings: false } }));
     expect(document.querySelector('li.mpf-folded, .mpf-group-btn')).toBeNull();
   });
+
+  it('folds nothing on the seller\'s own page', () => {
+    oneSeller();
+    runListingPass(document, state({ sellerPage: true }));
+    expect(document.querySelector('li.mpf-folded, .mpf-group-btn')).toBeNull();
+  });
 });
 
 describe('sellers with a new account', () => {
@@ -161,6 +168,12 @@ describe('sellers with a new account', () => {
     expect(stats.reasons['Weinig bekende verkoper']).toBeGreaterThan(0);
     const li = items().find((item) => idOf(item) === suspect.itemId)!;
     expect(li.dataset.mpfReason).toBe('Weinig bekende verkoper: account van 2 dagen');
+  });
+
+  it('only marks them on the seller\'s own page', () => {
+    const { stats } = runListingPass(document, state({ sellerInfo: info, sellerPage: true, settings: { sellerTrust: 'hide' } }));
+    expect(stats.reasons['Weinig bekende verkoper']).toBeUndefined();
+    expect(items().find((item) => idOf(item) === suspect.itemId)!.classList.contains('mpf-hidden')).toBe(false);
   });
 });
 

@@ -46,6 +46,7 @@ let itemRecorded = false;
 
 const passState = (): PassState => ({
   settings,
+  sellerPage: location.pathname.startsWith('/u/'),
   listingData,
   revealed,
   showingAll,

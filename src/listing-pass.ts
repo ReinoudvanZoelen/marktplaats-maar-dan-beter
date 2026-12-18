@@ -11,6 +11,8 @@ import { normalizeName, type Settings } from './settings';
 /** Everything one pass over the listings reads; the stores behind it live in content.ts. */
 export interface PassState {
   settings: Settings;
+  /** A seller's own page (/u/...): every ad is theirs, so the seller rules stay out. */
+  sellerPage: boolean;
   listingData: Map<string, ListingData>;
   /** Item ids the user chose to show anyway. */
   revealed: ReadonlySet<string>;
@@ -59,11 +61,11 @@ export function runListingPass(root: ParentNode, state: PassState): PassResult {
     let reason = reasonToHide(listing, state);
     const info = reason === null ? sellerInfoFor(listing, state) : undefined;
     const warnings = info && settings.enabled && settings.sellerTrust !== 'off' ? trustWarnings(info, trustOptions(settings)) : [];
-    if (warnings.length && settings.sellerTrust === 'hide') reason = `Weinig bekende verkoper: ${warnings.join(', ')}`;
+    if (warnings.length && settings.sellerTrust === 'hide' && !state.sellerPage) reason = `Weinig bekende verkoper: ${warnings.join(', ')}`;
     return { li, listing, reason, info, warnings };
   });
   const groups: SellerGroups =
-    settings.enabled && settings.collapseSellerListings
+    settings.enabled && settings.collapseSellerListings && !state.sellerPage
       ? groupBySeller(rows.map((row) => (row.reason === null ? sellerKey(row.listing) : undefined)))
       : { folded: new Map(), extra: new Map() };
 
