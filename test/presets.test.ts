@@ -20,7 +20,9 @@ describe('presets', () => {
     const on = (s: object) => Object.values(s).filter((v) => v === true).length;
     const counts = PRESETS.map((p) => on(p.settings));
     expect(counts).toEqual([...counts].sort((a, b) => a - b));
-    expect(preset('full').settings).toMatchObject({ hideDagtoppers: true, compactLayout: true });
+    expect(preset('full').settings).toMatchObject({ hideDagtoppers: true });
+    // The compact list is a matter of taste: no preset turns it on.
+    for (const p of PRESETS) expect(p.settings.compactLayout).toBe(false);
     expect(preset('light').settings).toMatchObject({ hideTopAds: true, itemPagePanel: false, largePhotos: false });
   });
 

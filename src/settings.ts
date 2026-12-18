@@ -173,13 +173,12 @@ export const PRESETS: Preset[] = [
   {
     id: 'full',
     title: 'Alles',
-    hint: 'Elke functie aan: ook dagtoppers en verkopers met een eigen website weg, al geziene advertenties vager, een compacte lijst en een waarschuwing bij verkopers zonder reviews.',
+    hint: 'Elke functie aan: ook dagtoppers en verkopers met een eigen website weg, al geziene advertenties vager en een waarschuwing bij verkopers zonder reviews.',
     settings: {
       ...STANDARD,
       hideDagtoppers: true,
       hideWebsiteSellers: true,
       dimSeenListings: true,
-      compactLayout: true,
       trustNoReviews: true,
     },
   },

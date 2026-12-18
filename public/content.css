@@ -144,7 +144,15 @@ li:hover .mpf-hide-btn {
   margin-bottom: 0 !important;
   padding-top: 10px !important;
   padding-bottom: 10px !important;
-  border-bottom: 1px solid #e8e8e8;
+}
+
+.mpf-compact li.hz-Listing--list-item:not(.mpf-hidden) {
+  padding-bottom: 0 !important;
+}
+
+/* The site's content block draws the divider; keep the space above it, not below. */
+.mpf-compact li.hz-Listing--list-item [class*="hz-Listing-listview-content"] {
+  padding-bottom: 10px !important;
 }
 
 .mpf-compact li.hz-Listing--list-item [class*="hz-Listing-item-wrapper-new"] {
