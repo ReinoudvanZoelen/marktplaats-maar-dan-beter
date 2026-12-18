@@ -610,6 +610,9 @@ article > .mpf-group {
   font-size: 14px;
   line-height: 20px;
   color: #2d3c4d;
+  /* On phones the site flattens its columns and orders the blocks with "order"; the
+     price header has 6, so this keeps the panel right below it. */
+  order: 6;
 }
 
 .mpf-item-panel dl {
