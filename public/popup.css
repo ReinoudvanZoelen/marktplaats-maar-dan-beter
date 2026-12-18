@@ -22,15 +22,16 @@
   box-sizing: border-box;
 }
 
+/* Fills the sidebar; the width only matters in the settings tab below. */
 body {
-  width: 380px;
+  min-width: 300px;
   margin: 0;
   background: var(--paper);
   color: var(--ink);
   font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
-/* As the options page (a full tab), keep the popup's width, centred. */
+/* As the options page (a full tab), a centred column. */
 @media (min-width: 600px) {
   body {
     width: 440px;
@@ -54,6 +55,9 @@ svg {
 /* --- Header --- */
 
 .top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;

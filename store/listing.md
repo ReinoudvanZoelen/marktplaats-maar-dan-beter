@@ -66,6 +66,7 @@ Chrome (max. 132 tekens), Edge en AMO-samenvatting. Dit is ook de `description` 
 | Recht | Uitleg |
 |---|---|
 | `storage` | Bewaart de instellingen van de gebruiker (geblokkeerde verkopers, trefwoorden, filters) en een lokale cache van verkopersinfo en eerder geziene advertenties. |
+| `sidePanel` | Het icoon in de werkbalk opent de instellingen in het zijpaneel, zodat de gebruiker ze kan aanpassen terwijl de zoekresultaten ernaast zichtbaar blijven. |
 | Hosttoegang `https://www.marktplaats.nl/*` | De extensie werkt alleen op marktplaats.nl: ze past de zoekresultaten aan en haalt verkoperspagina's en advertenties van dezelfde site op om informatie te tonen. |
 | Externe code | Nee. Alle code zit in het pakket. |
 

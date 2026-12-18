@@ -9,7 +9,7 @@ import { asListing, earlierText, type ItemPage, markItemCity, readItemPage as pa
 import { configListing, ListingDetailsStore } from './listing-details';
 import { reasonToHide, runListingPass, type PassState } from './listing-pass';
 import { extractListingData, listingFromJson, readListing, type ListingData } from './listings';
-import { LISTINGS_MESSAGE, type Stats, type StatsRequest } from './messages';
+import { LISTINGS_MESSAGE, type Stats, type StatsRequest, type StatsUpdate } from './messages';
 import { routeUrl } from './route';
 import { SellerInfoStore } from './seller-info';
 import { trustWarnings } from './seller-trust';
@@ -84,6 +84,7 @@ function process() {
   const state = passState();
   const result = runListingPass(document, state);
   stats = result.stats;
+  announceStats();
   renderSummary({ stats, settings, showingAll });
   checkForEmptyPage(stats.total, result.shown, result.itemIds.join(','), {
     enabled: settings.enabled && settings.skipEmptyPages,
@@ -91,6 +92,19 @@ function process() {
     isVisible: (json) => reasonToHide(listingFromJson(json), state) === null,
   });
   if (itemPage) processItemPage(itemPage);
+}
+
+let announced = '';
+/** Tells an open sidebar about new statistics; nobody listening is fine. */
+function announceStats() {
+  const key = JSON.stringify(stats);
+  if (key === announced) return;
+  announced = key;
+  try {
+    chrome.runtime.sendMessage({ type: 'stats', stats } satisfies StatsUpdate).catch(() => {});
+  } catch {
+    // The extension was reloaded; see extensionAlive().
+  }
 }
 
 function processItemPage(page: ItemPage) {
@@ -159,8 +173,26 @@ function openRoute(place: string): boolean {
   return true;
 }
 
+/**
+ * False once the extension was reloaded or updated while this tab stayed open: this copy
+ * of the script has lost the extension, and every chrome.* call would throw.
+ */
+function extensionAlive(): boolean {
+  try {
+    return chrome.runtime?.id !== undefined;
+  } catch {
+    return false;
+  }
+}
+
+const observer = new MutationObserver(() => scheduleProcess());
+
 let scheduled = false;
 function scheduleProcess() {
+  if (!extensionAlive()) {
+    observer.disconnect();
+    return;
+  }
   if (scheduled) return;
   scheduled = true;
   requestAnimationFrame(() => {
@@ -288,7 +320,7 @@ function start() {
   readItemPage();
   process();
   // Our own edits (classes, buttons) also trigger this; process() is idempotent and cheap.
-  new MutationObserver(scheduleProcess).observe(document.body, { childList: true, subtree: true });
+  observer.observe(document.body, { childList: true, subtree: true });
 }
 
 void history.load().then(scheduleProcess);

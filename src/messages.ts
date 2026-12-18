@@ -6,6 +6,12 @@ export interface StatsRequest {
   type: 'getStats';
 }
 
+/** chrome.runtime message a tab sends when its statistics change, for an open sidebar. */
+export interface StatsUpdate {
+  type: 'stats';
+  stats: Stats;
+}
+
 export interface Stats {
   total: number;
   hidden: number;

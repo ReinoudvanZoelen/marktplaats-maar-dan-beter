@@ -17,7 +17,7 @@ en de icoontjes in `public/icons/`. Na deze eerste keer kan een GitHub-workflow 
 2. [ ] Klik **Nieuw item** en upload de Chrome-zip.
 3. [ ] **Winkelvermelding** (Store listing): beschrijving, categorie, taal Nederlands, icoon (de 128 px uit het pakket wordt
        overgenomen), screenshots uit `screenshots/`. Een kleine promotietegel (440×280) is optioneel.
-4. [ ] **Privacy**: enkel doel, rechtvaardiging voor `storage` en de hosttoegang, geen externe code,
+4. [ ] **Privacy**: enkel doel, rechtvaardiging voor `storage`, `sidePanel` en de hosttoegang, geen externe code,
        geen gegevens aangevinkt, de drie verklaringen aangevinkt, URL van het privacybeleid. Alles staat in listing.md.
 5. [ ] **Distributie**: openbaar, alle regio's (of alleen Nederland en België).
 6. [ ] **Indienen ter beoordeling**. Reken op een paar dagen; de eerste keer kan het langer duren

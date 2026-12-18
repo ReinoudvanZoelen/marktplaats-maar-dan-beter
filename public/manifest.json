@@ -1,10 +1,12 @@
 {
   "manifest_version": 3,
   "name": "Marktplaats maar dan beter",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Verberg topadvertenties, webwinkels en ongewenste verkopers in de zoekresultaten van Marktplaats.",
+  "minimum_chrome_version": "116",
   "permissions": [
-    "storage"
+    "storage",
+    "sidePanel"
   ],
   "host_permissions": [
     "https://www.marktplaats.nl/*"
@@ -16,14 +18,19 @@
     "96": "icons/icon-96.png",
     "128": "icons/icon-128.png"
   },
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
     "default_title": "Marktplaats maar dan beter",
-    "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",
       "48": "icons/icon-48.png"
     }
+  },
+  "side_panel": {
+    "default_path": "popup.html"
   },
   "options_ui": {
     "page": "popup.html",

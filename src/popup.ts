@@ -1,6 +1,6 @@
 import { clearHiddenListings, hiddenListingCount } from './hidden-listings';
 import { clearHistory, historySize } from './history';
-import type { Stats, StatsRequest } from './messages';
+import type { Stats, StatsRequest, StatsUpdate } from './messages';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from './settings';
 
 let settings: Settings;
@@ -227,10 +227,14 @@ async function checkSiteAccess() {
 
 // --- What the filter did on the current tab ---
 
+/** The tab the statistics are about: the active tab of this sidebar's window. */
+let statsTabId: number | undefined;
+
 async function showStats() {
   const box = $('stats');
   const message = (text: string) => box.replaceChildren(el('p', 'stats-empty', text));
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  statsTabId = tab?.id;
   if (!tab?.id || !tab.url?.startsWith('https://www.marktplaats.nl/')) {
     message('Open een zoekpagina op marktplaats.nl om te zien wat er gefilterd wordt.');
     return;
@@ -242,6 +246,12 @@ async function showStats() {
     message('Herlaad de pagina om het filter te activeren.');
     return;
   }
+  renderStats(stats);
+}
+
+function renderStats(stats: Stats) {
+  const box = $('stats');
+  const message = (text: string) => box.replaceChildren(el('p', 'stats-empty', text));
   if (!stats.total) {
     message('Geen zoekresultaten op deze pagina.');
     return;
@@ -271,4 +281,20 @@ void (async () => {
   bindReset();
   refresh();
   await Promise.all([checkSiteAccess(), showStats(), showHistory(), showHiddenListings()]);
+  followTabs();
 })();
+
+/** In the sidebar, which stays open: keep the statistics in step with the tab being viewed. */
+function followTabs() {
+  void chrome.windows.getCurrent().then((win) => {
+    chrome.tabs.onActivated.addListener((info) => {
+      if (info.windowId === win.id) void showStats();
+    });
+    chrome.tabs.onUpdated.addListener((tabId, change) => {
+      if (tabId === statsTabId && change.status === 'complete') void showStats();
+    });
+  });
+  chrome.runtime.onMessage.addListener((message: StatsUpdate, sender) => {
+    if (message.type === 'stats' && sender.tab?.id !== undefined && sender.tab.id === statsTabId) renderStats(message.stats);
+  });
+}

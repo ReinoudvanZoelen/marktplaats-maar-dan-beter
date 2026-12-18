@@ -25,6 +25,18 @@ function copyPublic() {
   cpSync('public', outdir, { recursive: true });
   if (!firefox) return;
   const manifest = JSON.parse(readFileSync('public/manifest.json', 'utf8'));
+  // Firefox has its own sidebar instead of Chrome's side panel, and background scripts
+  // instead of a service worker.
+  delete manifest.side_panel;
+  delete manifest.minimum_chrome_version;
+  manifest.permissions = manifest.permissions.filter((p) => p !== 'sidePanel');
+  manifest.sidebar_action = {
+    default_panel: 'popup.html',
+    default_title: manifest.action.default_title,
+    default_icon: manifest.action.default_icon,
+    open_at_install: false,
+  };
+  manifest.background = { scripts: ['background.js'] };
   manifest.browser_specific_settings = {
     gecko: GECKO,
     gecko_android: { strict_min_version: '142.0' },
@@ -37,11 +49,15 @@ const options = {
     content: 'src/content.ts',
     'page-hook': 'src/page-hook.ts',
     popup: 'src/popup.ts',
+    background: 'src/background.ts',
   },
   outdir,
   bundle: true,
   format: 'iife',
   target: firefox ? 'firefox140' : 'chrome120',
+  define: { FIREFOX_BUILD: String(firefox) },
+  // Drops the other browser's branches; names and layout stay readable for store reviewers.
+  minifySyntax: true,
   sourcemap: watch ? 'inline' : false,
   logLevel: 'info',
   plugins: [{ name: 'copy-public', setup: (b) => b.onEnd(copyPublic) }],

@@ -115,7 +115,8 @@ export class ListingHistory {
     this.items[itemId] = entry;
     if (meaningful) {
       this.changed.add(itemId);
-      this.timer ??= setTimeout(() => void this.save(), SAVE_DELAY);
+      // A save can fail after the extension was reloaded under an open tab; nothing to do then.
+      this.timer ??= setTimeout(() => void this.save().catch(() => {}), SAVE_DELAY);
     }
     return sighting;
   }
