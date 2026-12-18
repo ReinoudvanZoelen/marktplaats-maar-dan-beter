@@ -216,6 +216,64 @@ li:hover .mpf-hide-btn {
   margin-bottom: 2px !important;
 }
 
+/* Endless list ---------------------------------------------------------------- */
+
+.mpf-infinite .hz-PaginationControls {
+  display: none !important;
+}
+
+.mpf-more-listings {
+  margin-top: 0 !important;
+}
+
+/* The site's own script, which saves a favourite, doesn't run on rows we added: there the
+   heart would only open the listing. */
+.mpf-more-listings [class*="ListingFavoriteIcon"] {
+  display: none !important;
+}
+
+li.mpf-page-marker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+  color: #4b6179;
+  font-size: 13px;
+  list-style: none;
+}
+
+li.mpf-page-marker::before,
+li.mpf-page-marker::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid #e5e5e4;
+}
+
+.mpf-infinite-status {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 0 24px;
+  color: #4b6179;
+  font-size: 14px;
+}
+
+.mpf-infinite-more {
+  padding: 8px 16px;
+  border: 1px solid #116db4;
+  border-radius: 8px;
+  background: none;
+  color: #116db4;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mpf-infinite-more:hover {
+  background: #eef5fb;
+}
+
 /* Auto-skip notice ------------------------------------------------------------ */
 
 #mpf-notice {

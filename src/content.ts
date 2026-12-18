@@ -3,6 +3,7 @@ import { type CategoryEntry, loadCategoryIndex } from './category-index';
 import { isSearchInput, renderCategorySuggestions } from './category-suggestions';
 import { categoryCss, labelCategoryMenus } from './categories';
 import { handleClick } from './click-handler';
+import { InfiniteScroll } from './infinite-scroll';
 import { HiddenListings } from './hidden-listings';
 import { ListingHistory, type SeenEntry } from './history';
 import { applyGalleryLayout, asListing, earlierText, fillThumbnails, type ItemPage, linkSellerName, markItemCity, renderPlaceTitle, readItemPage as parseItemPage, renderItemPanel } from './item-page';
@@ -81,6 +82,9 @@ function applyRootClasses() {
 
 // --- One pass over the page ---
 
+// Created on first use: it needs the stores above.
+let infinite: InfiniteScroll | undefined;
+
 function process() {
   if (settings.enabled && settings.groupCategories) labelCategoryMenus(document);
   renderCategorySuggestions(categoryIndex, settings.enabled && settings.categorySuggestions);
@@ -90,8 +94,18 @@ function process() {
   stats = result.stats;
   announceStats();
   renderSummary({ stats, settings, showingAll });
+  infinite ??= new InfiniteScroll(document, {
+    isVisible: (li) => reasonToHide(readListing(li, listingData), passState()) === null,
+    onData: (data) => extractListingData(data, listingData),
+    describe: (li) => {
+      const { itemId, url } = readListing(li, listingData);
+      return { key: itemId, url };
+    },
+  });
+  infinite.update(settings.enabled && settings.infiniteScroll);
+  // With the endless list, a page of hidden results just loads the next one.
   checkForEmptyPage(stats.total, result.shown, result.itemIds.join(','), {
-    enabled: settings.enabled && settings.skipEmptyPages,
+    enabled: settings.enabled && settings.skipEmptyPages && !infinite.active,
     searchUrl: lastSearchUrl,
     isVisible: (json) => reasonToHide(listingFromJson(json), state) === null,
   });

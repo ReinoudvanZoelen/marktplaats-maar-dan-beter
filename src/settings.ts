@@ -57,6 +57,8 @@ export interface Settings {
   routeOrigin: string;
   /** Go to the next page automatically when every result on a page is hidden. */
   skipEmptyPages: boolean;
+  /** Load the next page's results below the list while scrolling, instead of page buttons. */
+  infiniteScroll: boolean;
   compactLayout: boolean;
   /** Warn about, or hide, sellers with a new account or no reviews. */
   sellerTrust: TrustMode;
@@ -96,6 +98,7 @@ export const DEFAULT_SETTINGS: Settings = {
   cityRoutes: true,
   routeOrigin: '',
   skipEmptyPages: true,
+  infiniteScroll: true,
   compactLayout: false,
   showSellerInfo: true,
   sellerTrust: 'flag',
@@ -157,6 +160,7 @@ export const PRESETS: Preset[] = [
       groupCategories: false,
       cityRoutes: false,
       skipEmptyPages: false,
+      infiniteScroll: false,
       compactLayout: false,
       sellerTrust: 'off',
       trustNoReviews: false,
