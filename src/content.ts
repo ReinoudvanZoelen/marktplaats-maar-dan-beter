@@ -96,6 +96,7 @@ function process() {
   renderSummary({ stats, settings, showingAll });
   infinite ??= new InfiniteScroll(document, {
     onData: (data) => extractListingData(data, listingData),
+    searchUrl: () => lastSearchUrl,
     describe: (li) => {
       const { itemId, url } = readListing(li, listingData);
       return { key: itemId, url };

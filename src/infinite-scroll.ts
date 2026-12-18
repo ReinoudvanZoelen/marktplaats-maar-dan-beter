@@ -1,6 +1,12 @@
 // Endless list: when the user nears the end of the results, the next page is fetched
 // and its listings are added below the site's own list. The site's list belongs to
 // React, so ours is a separate <ul> next to it, cleared when the search changes.
+//
+// Filters after the # (distance, postcode, "vandaag", sorting, ...) only exist in the site's
+// own script: the HTML of the next page ignores them. For those searches the next pages come
+// from the site's search data instead, built into rows with one of the site's rows as template.
+
+import { buildRow, pickTemplate } from './listing-row';
 
 const SITE_LIST = 'ul.hz-Listings--list-view';
 const NEXT_LINK = '.hz-PaginationControls a[aria-label="Volgende"][href]';
@@ -41,9 +47,32 @@ export function parsePage(html: string, doc: Document): FetchedPage {
   return { items, next: page.querySelector<HTMLAnchorElement>(NEXT_LINK)?.getAttribute('href') ?? null, data };
 }
 
+/** The search data request for the same search, starting at another listing. */
+export function withOffset(searchUrl: string, offset: number): string {
+  const url = new URL(searchUrl, 'https://www.marktplaats.nl');
+  url.searchParams.set('offset', String(offset));
+  return url.pathname + url.search;
+}
+
+/** Reads one page of the site's search data into rows like the site's own. */
+export function parseSearchData(json: string, url: string, template: HTMLElement): FetchedPage {
+  const data = JSON.parse(json) as Record<string, unknown>;
+  const listings = (Array.isArray(data.listings) ? data.listings : []) as Record<string, unknown>[];
+  const items = listings.map((l) => buildRow(template, l)).filter((li): li is HTMLElement => !!li);
+  const params = new URL(url, 'https://www.marktplaats.nl').searchParams;
+  const limit = Number(params.get('limit')) || 30;
+  const offset = Number(params.get('offset')) || 0;
+  const total = Number(data.totalResultCount) || 0;
+  const maxPages = Number(data.maxAllowedPageNumber) || Infinity;
+  const more = listings.length > 0 && offset + limit < total && offset / limit + 1 < maxPages;
+  return { items, next: more ? withOffset(url, offset + limit) : null, data };
+}
+
 export interface InfiniteContext {
   /** New page data to learn seller ids from. */
   onData(data: unknown): void;
+  /** The site's last search data request, if it made one. */
+  searchUrl?(): string | undefined;
   /** The listing's id (the same one can come back on later pages) and its address. */
   describe(li: Element): { key?: string; url?: string };
 }
@@ -83,6 +112,8 @@ export class InfiniteScroll {
   private retryMs = RETRY_MS;
   private retryTimer: ReturnType<typeof setTimeout> | undefined;
   private seen = new Set<string>();
+  /** For searches read from the site's search data: the row to copy. */
+  private template: HTMLElement | null = null;
   private onScroll: (() => void) | null = null;
 
   constructor(
@@ -102,16 +133,18 @@ export class InfiniteScroll {
 
   /** Called after every filter pass: sets up, resets after a new search, or tears down. */
   update(on: boolean) {
-    // Filters after the # (distance, postcode, "vandaag", ...) only exist in the site's own
-    // script: the HTML of the next page ignores them and would bring in the wrong listings.
     const hashFilters = (this.doc.location?.hash ?? '').length > 1;
-    const siteList = on && !hashFilters ? this.doc.querySelector(SITE_LIST) : null;
-    const search = searchKey(this.doc.location?.pathname ?? '', this.doc.location?.search ?? '');
+    // Without the site's own request we can't tell which listings the filters let through.
+    const searchUrl = hashFilters ? this.ctx.searchUrl?.() : undefined;
+    const siteList = on && (!hashFilters || searchUrl) ? this.doc.querySelector(SITE_LIST) : null;
+    const search = searchUrl
+      ? `data:${withOffset(searchUrl, 0)}`
+      : searchKey(this.doc.location?.pathname ?? '', this.doc.location?.search ?? '');
     if (!siteList) {
       this.teardown();
       return;
     }
-    if (siteList !== this.siteList || search !== this.search || !this.list?.isConnected) this.reset(siteList, search);
+    if (siteList !== this.siteList || search !== this.search || !this.list?.isConnected) this.reset(siteList, search, searchUrl);
     this.doc.documentElement.classList.toggle('mpf-infinite', true);
     // The filter pass may just have hidden a whole page, pulling the end of the list up
     // without any scrolling: check again.
@@ -131,12 +164,24 @@ export class InfiniteScroll {
     this.doc.documentElement.classList.remove('mpf-infinite');
   }
 
-  private reset(siteList: Element, search: string) {
+  private reset(siteList: Element, search: string, searchUrl?: string) {
     this.teardown();
     this.siteList = siteList;
     this.search = search;
-    this.next = this.doc.querySelector<HTMLAnchorElement>(NEXT_LINK)?.getAttribute('href') ?? null;
-    this.page = currentPage(this.doc.location?.pathname ?? '');
+    if (searchUrl) {
+      const params = new URL(searchUrl, 'https://www.marktplaats.nl').searchParams;
+      const limit = Number(params.get('limit')) || 30;
+      const offset = Number(params.get('offset')) || 0;
+      this.template = pickTemplate(siteList);
+      // The site's page shows fewer than a full page: there is no next one.
+      const full = siteList.querySelectorAll(':scope > li.hz-Listing').length >= limit;
+      this.next = this.template && full ? withOffset(searchUrl, offset + limit) : null;
+      this.page = Math.floor(offset / limit) + 1;
+    } else {
+      this.template = null;
+      this.next = this.doc.querySelector<HTMLAnchorElement>(NEXT_LINK)?.getAttribute('href') ?? null;
+      this.page = currentPage(this.doc.location?.pathname ?? '');
+    }
     this.state = this.next ? 'idle' : 'end';
     this.retryMs = RETRY_MS;
     this.fetched = new Set();
@@ -173,7 +218,8 @@ export class InfiniteScroll {
     this.renderStatus();
     try {
       const url = this.next;
-      const page = parsePage(await this.fetchHtml(url), this.doc);
+      const body = await this.fetchHtml(url);
+      const page = this.template ? parseSearchData(body, url, this.template) : parsePage(body, this.doc);
       if (this.list !== list) return; // a new search started meanwhile
       this.ctx.onData(page.data);
       this.page++;
