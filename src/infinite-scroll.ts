@@ -206,11 +206,17 @@ export class InfiniteScroll {
       return b;
     };
     const text = (t: string) => Object.assign(this.doc.createElement('span'), { textContent: t });
-    if (this.state === 'loading') status.replaceChildren(text('Meer advertenties laden…'));
+    status.classList.toggle('mpf-loading', this.state === 'loading');
+    if (this.state === 'loading') {
+      const spinner = Object.assign(this.doc.createElement('span'), { className: 'mpf-spinner' });
+      spinner.setAttribute('aria-hidden', 'true');
+      status.replaceChildren(spinner, text(`Pagina ${this.page + 1} laden…`));
+    }
     else if (this.state === 'end') status.replaceChildren(text(this.list?.children.length ? 'Dit waren alle advertenties.' : ''));
     else if (this.state === 'paused') status.replaceChildren(text(`${MAX_EMPTY_PAGES} pagina's achter elkaar hadden alleen verborgen advertenties.`), button('Verder zoeken'));
     else if (this.state === 'error') status.replaceChildren(text('Laden lukte niet.'), button('Opnieuw proberen'));
-    else status.replaceChildren(button('Meer advertenties'));
+    // Idle: nothing to show until the next page is actually on its way.
+    else status.replaceChildren();
   }
 }
 

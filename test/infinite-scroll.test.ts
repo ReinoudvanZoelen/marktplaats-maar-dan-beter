@@ -84,6 +84,23 @@ describe('InfiniteScroll', () => {
     expect(document.querySelector('ul.mpf-more-listings a.coverLink')?.getAttribute('href')).toBe('/v/a/b/m9-zonder-adres');
   });
 
+  it('shows that it is loading only while a page is on its way', async () => {
+    let finish!: (html: string) => void;
+    const scroll = new InfiniteScroll(document, { isVisible: () => true, onData: () => {}, describe: () => ({}) }, (url) =>
+      url === '/q/fiets/p/2/' ? new Promise<string>((resolve) => (finish = resolve)) : new Promise<string>(() => {}),
+    );
+    scroll.update(true);
+    const status = document.querySelector('.mpf-infinite-status')!;
+    expect(status.textContent).toBe('');
+    const loading = scroll.loadMore();
+    expect(status.classList.contains('mpf-loading')).toBe(true);
+    expect(status.textContent).toBe('Pagina 2 laden…');
+    finish(html.replace(/href="\/q\/fiets\/p\/2\/" role="button"><i/, 'href="/q/fiets/p/3/" role="button"><i'));
+    await loading;
+    // Page 3 never arrives, so it is still loading; page 2 is in.
+    expect(status.textContent).toBe('Pagina 3 laden…');
+  });
+
   it('says when a page could not be loaded, and can try again', async () => {
     const { scroll, fetched } = setup({});
     scroll.update(true);

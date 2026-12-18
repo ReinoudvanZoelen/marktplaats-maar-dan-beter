@@ -276,6 +276,37 @@ li.mpf-page-marker::after {
   font-size: 14px;
 }
 
+.mpf-infinite-status.mpf-loading {
+  margin: 8px 0 24px;
+  padding: 16px;
+  border: 1px solid #e5e5e4;
+  border-radius: 8px;
+  background: #fff;
+  color: #2d3c4d;
+  font-size: 16px;
+}
+
+.mpf-spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid #d6e6f3;
+  border-top-color: #116db4;
+  border-radius: 50%;
+  animation: mpf-spin 0.8s linear infinite;
+}
+
+@keyframes mpf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mpf-spinner {
+    animation-duration: 2.4s;
+  }
+}
+
 .mpf-infinite-more {
   padding: 8px 16px;
   border: 1px solid #116db4;
