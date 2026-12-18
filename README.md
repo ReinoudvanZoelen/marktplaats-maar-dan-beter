@@ -66,6 +66,8 @@ is: upload een zip van deze repository en verwijs naar de stappen hierboven.
 | `src/listings.ts` | Advertentiegegevens uit JSON en uit de pagina lezen, en bepalen of een advertentie verborgen wordt. |
 | `src/popup.ts` | De instellingen (ook de optiepagina); instellingen staan in `chrome.storage.sync`. |
 | `public/content.css` | Verbergen, ingeklapte regels en opmaak. |
+| `scripts/make-icons.py` | Tekent het icoon (`public/icons/`, `store/icon-300.png`); nodig: Pillow. |
+| `store/` | Teksten, screenshots en een checklist voor de extensiewinkels, plus `PRIVACY.md` in de hoofdmap. |
 
 De site gebruikt CSS-modules (`ListingTitle_hz-Listing-title-new__nbyD0`), dus selectors gebruiken alleen het
 vaste deel `hz-Listing-…`. Verandert Marktplaats de opmaak, sla dan `test/fixtures/search-fiets.html` opnieuw op

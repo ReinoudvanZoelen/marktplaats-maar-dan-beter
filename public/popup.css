@@ -72,11 +72,6 @@ svg {
 .logo {
   width: 32px;
   height: 32px;
-  padding: 6px;
-  border-radius: 9px;
-  background: var(--blue);
-  fill: var(--paper);
-  stroke: none;
 }
 
 h1 {

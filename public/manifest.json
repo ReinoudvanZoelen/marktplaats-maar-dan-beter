@@ -1,13 +1,29 @@
 {
   "manifest_version": 3,
   "name": "Marktplaats Filter",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Verberg topadvertenties, webwinkels en ongewenste verkopers in de zoekresultaten van Marktplaats.",
-  "permissions": ["storage"],
-  "host_permissions": ["https://www.marktplaats.nl/*"],
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.marktplaats.nl/*"
+  ],
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
   "action": {
     "default_title": "Marktplaats Filter",
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
   },
   "options_ui": {
     "page": "popup.html",
@@ -15,15 +31,25 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://www.marktplaats.nl/*"],
-      "js": ["page-hook.js"],
+      "matches": [
+        "https://www.marktplaats.nl/*"
+      ],
+      "js": [
+        "page-hook.js"
+      ],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
-      "matches": ["https://www.marktplaats.nl/*"],
-      "js": ["content.js"],
-      "css": ["content.css"],
+      "matches": [
+        "https://www.marktplaats.nl/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
       "run_at": "document_start"
     }
   ]
