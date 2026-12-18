@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Marktplaats Filter",
+  "name": "Marktplaats maar dan beter",
   "version": "0.14.0",
   "description": "Verberg topadvertenties, webwinkels en ongewenste verkopers in de zoekresultaten van Marktplaats.",
   "permissions": [
@@ -17,7 +17,7 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "Marktplaats Filter",
+    "default_title": "Marktplaats maar dan beter",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",

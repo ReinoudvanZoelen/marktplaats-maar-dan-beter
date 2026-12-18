@@ -1,4 +1,4 @@
-# Marktplaats Filter
+# Marktplaats maar dan beter
 
 Extensie voor Chrome, Edge en Firefox (Manifest V3, TypeScript) die de zoekresultaten op marktplaats.nl opruimt:
 

@@ -4,11 +4,10 @@ Kopieer deze teksten in de Chrome Web Store, Edge Add-ons en addons.mozilla.org 
 
 ## Naam
 
-**Marktplaats Filter**. Deze naam staat nu in `public/manifest.json`.
+**Marktplaats maar dan beter**, gelijk aan de repository. De winkels lezen de naam uit `public/manifest.json`.
 
-De winkels weigeren extensies die lijken op een officieel product van een merk. Een naam als
-"Filter voor Marktplaats" en de zin "niet officieel" in de beschrijving maken duidelijk dat dit een
-losse extensie is. Wijzig de naam in de manifest als je dat wilt: de winkels lezen hem daaruit.
+De winkels weigeren extensies die lijken op een officieel product van een merk. Daarom staat onderaan de
+beschrijving dat de extensie niet officieel is; laat die zin staan.
 
 ## Korte beschrijving
 

@@ -41,7 +41,7 @@ export function renderSummary(state: SummaryState) {
   if (box.dataset.key === key) return;
   box.dataset.key = key;
 
-  const title = Object.assign(document.createElement('div'), { className: 'mpf-summary-title', textContent: 'Marktplaats Filter' });
+  const title = Object.assign(document.createElement('div'), { className: 'mpf-summary-title', textContent: 'Marktplaats maar dan beter' });
   const total = document.createElement('div');
   total.textContent = stats.hidden
     ? `${stats.hidden} van ${stats.total} advertenties verborgen`
