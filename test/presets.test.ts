@@ -25,22 +25,16 @@ describe('presets', () => {
   });
 
   it('keep the user\'s own lists and route start', () => {
-    const result = applyPreset(preset('light'), mine, false);
+    const result = applyPreset(preset('light'), mine);
     expect(result.blockedSellers).toEqual(mine.blockedSellers);
     expect(result.blockedKeywords).toEqual(['replica']);
     expect(result.routeOrigin).toBe('Utrecht');
     expect(result.hideDagtoppers).toBe(false);
   });
 
-  it('can clear the blocked sellers and words', () => {
-    const result = applyPreset(preset('standard'), mine, true);
-    expect(result.blockedSellers).toEqual([]);
-    expect(result.blockedKeywords).toEqual([]);
-  });
-
   it('recognise the preset in use', () => {
     expect(matchingPreset(DEFAULT_SETTINGS)?.id).toBe('standard');
-    expect(matchingPreset(applyPreset(preset('full'), mine, false))?.id).toBe('full');
+    expect(matchingPreset(applyPreset(preset('full'), mine))?.id).toBe('full');
     expect(matchingPreset(mine)).toBeUndefined();
   });
 });

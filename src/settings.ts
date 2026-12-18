@@ -185,13 +185,9 @@ export const PRESETS: Preset[] = [
   },
 ];
 
-/** The preset's settings, keeping the user's own lists unless asked to clear them. */
-export function applyPreset(preset: Preset, current: Settings, clearBlocks: boolean): Settings {
-  return {
-    ...current,
-    ...preset.settings,
-    ...(clearBlocks ? { blockedSellers: [], blockedKeywords: [] } : {}),
-  };
+/** The preset's settings, keeping the user's own lists. */
+export function applyPreset(preset: Preset, current: Settings): Settings {
+  return { ...current, ...preset.settings };
 }
 
 /** The preset these settings match exactly, if any. */

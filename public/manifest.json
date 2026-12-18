@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Marktplaats maar dan beter",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "description": "Verberg topadvertenties, webwinkels en ongewenste verkopers in de zoekresultaten van Marktplaats.",
   "minimum_chrome_version": "116",
   "permissions": [

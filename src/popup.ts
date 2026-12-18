@@ -157,6 +157,22 @@ function renderSellers() {
         return li;
       }),
   );
+
+  // Two clicks: the first only asks.
+  const clear = $('clear-sellers');
+  const count = settings.blockedSellers.length;
+  clear.hidden = count < 2;
+  clear.textContent = 'Alle deblokkeren';
+  clear.onclick = () => {
+    if (clear.dataset.asking !== '1') {
+      clear.dataset.asking = '1';
+      clear.textContent = `Klik nogmaals om alle ${count} te deblokkeren`;
+      return;
+    }
+    delete clear.dataset.asking;
+    void save({ blockedSellers: [] }).then(renderSellers);
+  };
+  delete clear.dataset.asking;
 }
 
 // --- Stored data: hidden listings and history ---
@@ -222,7 +238,7 @@ function bindReset() {
   $('reset-yes').addEventListener('click', async () => {
     const chosen = PRESETS.find((p) => p.id === list.querySelector<HTMLInputElement>('input:checked')?.value);
     if (!chosen) return;
-    await saveSettings(applyPreset(chosen, settings, $<HTMLInputElement>('reset-blocks').checked));
+    await saveSettings(applyPreset(chosen, settings));
     location.reload(); // rebinds every control to the new values
   });
 }

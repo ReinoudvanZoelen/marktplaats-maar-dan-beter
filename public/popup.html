@@ -114,6 +114,7 @@
         <div class="row stacked">
           <span class="text"><span class="title">Geblokkeerd <span id="seller-count" class="badge"></span></span><span class="hint">Blokkeer een verkoper met 🚫 naast de naam in de zoekresultaten.</span></span>
           <ul id="sellers" class="list"></ul>
+          <button type="button" id="clear-sellers" class="button subtle" hidden>Alle deblokkeren</button>
         </div>
       </details>
 
@@ -233,12 +234,8 @@
     <footer class="reset">
       <button type="button" id="reset" class="button subtle">Voorinstelling kiezen <span id="preset-current" class="preset-current"></span></button>
       <div id="reset-confirm" class="reset-confirm" hidden>
-        <p><strong>Kies een voorinstelling.</strong> Al je instellingen worden vervangen. Je geschiedenis, zelf verborgen advertenties, geblokkeerde verkopers en woorden blijven bewaard.</p>
+        <p><strong>Kies een voorinstelling.</strong> Alle schakelaars worden vervangen. Geblokkeerde verkopers en woorden, zelf verborgen advertenties en je geschiedenis blijven bewaard.</p>
         <div id="presets" class="presets" role="radiogroup" aria-label="Voorinstellingen"></div>
-        <label class="inline check">
-          <input type="checkbox" id="reset-blocks" />
-          Ook geblokkeerde verkopers en woorden wissen
-        </label>
         <div class="reset-actions">
           <button type="button" id="reset-cancel" class="button plain">Annuleren</button>
           <button type="button" id="reset-yes" class="button danger">Toepassen</button>
