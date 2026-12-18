@@ -5,7 +5,6 @@ en de icoontjes in `public/icons/`. Na deze eerste keer kan een GitHub-workflow 
 
 ## 0. Voorbereiden
 
-- [ ] Kies een licentie (AMO vraagt erom), bijvoorbeeld MIT, en voeg een `LICENSE`-bestand toe
 - [ ] `npm ci`, `npm test`, `npm run test:firefox`
 - [ ] `npm run zip` → `marktplaats-filter-<versie>.zip` (Chrome en Edge)
 - [ ] `npm run zip:firefox` → `marktplaats-filter-<versie>-firefox.zip`

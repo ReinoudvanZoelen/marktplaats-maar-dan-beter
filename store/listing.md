@@ -52,7 +52,7 @@ Chrome (max. 132 tekens), Edge en AMO-samenvatting. Dit is ook de `description` 
 | Taal | Nederlands |
 | Website / ondersteuning | https://github.com/ReinoudvanZoelen/marktplaats-maar-dan-beter/issues |
 | Privacybeleid | https://github.com/ReinoudvanZoelen/marktplaats-maar-dan-beter/blob/master/PRIVACY.md |
-| Licentie (AMO) | Kies er een; de repository heeft nog geen licentiebestand |
+| Licentie (AMO) | MIT (zie `LICENSE`) |
 | Prijs | Gratis |
 
 ## Chrome: privacytab

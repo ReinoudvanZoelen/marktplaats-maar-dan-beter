@@ -79,3 +79,7 @@ telefoonnummers zijn vervangen. Doe dat ook met een nieuw opgeslagen pagina voor
 ```
 python scripts/scrub-fixtures.py test/fixtures
 ```
+
+## Licentie
+
+MIT, zie [LICENSE](LICENSE).
