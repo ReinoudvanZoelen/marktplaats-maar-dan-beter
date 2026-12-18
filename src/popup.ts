@@ -1,7 +1,7 @@
 import { clearHiddenListings, hiddenListingCount } from './hidden-listings';
 import { clearHistory, historySize } from './history';
 import type { Stats, StatsRequest, StatsUpdate } from './messages';
-import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from './settings';
+import { applyPreset, loadSettings, matchingPreset, PRESETS, saveSettings, type Settings } from './settings';
 
 let settings: Settings;
 
@@ -17,6 +17,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?
 async function save(patch: Partial<Settings>) {
   Object.assign(settings, patch);
   refresh();
+  showCurrentPreset();
   await saveSettings(patch);
 }
 
@@ -185,26 +186,43 @@ async function showHistory() {
   };
 }
 
-// --- Back to the defaults ---
+// --- Presets: from a few fixes to everything ---
+
+function showCurrentPreset() {
+  const current = matchingPreset(settings);
+  $('preset-current').textContent = current ? `Nu: ${current.title}` : 'Nu: aangepast';
+}
 
 function bindReset() {
   const start = $('reset');
   const confirm = $('reset-confirm');
+  const list = $('presets');
+  const current = matchingPreset(settings)?.id ?? 'standard';
+  list.replaceChildren(
+    ...PRESETS.map((preset) => {
+      const option = el('label', 'preset');
+      const radio = Object.assign(el('input'), { type: 'radio', name: 'preset', value: preset.id, checked: preset.id === current });
+      const text = el('span', 'text');
+      text.append(el('span', 'title', preset.title), el('span', 'hint', preset.hint));
+      option.append(radio, text);
+      return option;
+    }),
+  );
+  showCurrentPreset();
+
   const show = (asking: boolean) => {
     start.hidden = asking;
     confirm.hidden = !asking;
   };
   start.addEventListener('click', () => {
     show(true);
-    $('reset-cancel').focus();
+    list.querySelector<HTMLInputElement>('input:checked')?.focus();
   });
   $('reset-cancel').addEventListener('click', () => show(false));
   $('reset-yes').addEventListener('click', async () => {
-    const keepBlocks = !$<HTMLInputElement>('reset-blocks').checked;
-    await saveSettings({
-      ...DEFAULT_SETTINGS,
-      ...(keepBlocks ? { blockedSellers: settings.blockedSellers, blockedKeywords: settings.blockedKeywords } : {}),
-    });
+    const chosen = PRESETS.find((p) => p.id === list.querySelector<HTMLInputElement>('input:checked')?.value);
+    if (!chosen) return;
+    await saveSettings(applyPreset(chosen, settings, $<HTMLInputElement>('reset-blocks').checked));
     location.reload(); // rebinds every control to the new values
   });
 }

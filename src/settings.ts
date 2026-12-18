@@ -106,6 +106,100 @@ export const DEFAULT_SETTINGS: Settings = {
   blockedKeywords: [],
 };
 
+/** Settings that are the user's own lists and choices, which a preset leaves alone. */
+const PERSONAL = ['enabled', 'blockedSellers', 'blockedKeywords', 'routeOrigin'] as const;
+type Personal = (typeof PERSONAL)[number];
+export type PresetSettings = Omit<Settings, Personal>;
+
+const featuresOf = (settings: Settings): PresetSettings => {
+  const copy: Partial<Settings> = { ...settings };
+  for (const key of PERSONAL) delete copy[key];
+  return copy as PresetSettings;
+};
+
+export interface Preset {
+  id: 'light' | 'standard' | 'full';
+  title: string;
+  hint: string;
+  settings: PresetSettings;
+}
+
+const STANDARD = featuresOf(DEFAULT_SETTINGS);
+
+/** From a few fixes to everything, in that order. */
+export const PRESETS: Preset[] = [
+  {
+    id: 'light',
+    title: 'Licht',
+    hint: 'Alleen de grootste ergernissen weg: topadvertenties, webwinkels en reclame. De site ziet er verder uit zoals je gewend bent.',
+    settings: {
+      ...STANDARD,
+      hideTopAds: true,
+      hideAdmarkt: true,
+      hideBanners: true,
+      hideOtherSellerBlocks: true,
+      fullDescription: true,
+      hideDagtoppers: false,
+      hideWebsiteSellers: false,
+      collapseSellerListings: false,
+      hideHeaderLinks: false,
+      hideFooter: false,
+      showSummary: false,
+      expandableListings: false,
+      itemPagePanel: false,
+      largePhotos: false,
+      tidySeller: false,
+      hiddenPriceKinds: [],
+      markNewListings: false,
+      dimSeenListings: false,
+      showPriceDrops: false,
+      categorySuggestions: false,
+      groupCategories: false,
+      cityRoutes: false,
+      skipEmptyPages: false,
+      compactLayout: false,
+      sellerTrust: 'off',
+      trustNoReviews: false,
+      showSellerInfo: false,
+      hiddenStyle: 'remove',
+    },
+  },
+  {
+    id: 'standard',
+    title: 'Standaard',
+    hint: 'Wat de extensie na installeren doet: reclame weg, extra informatie bij advertenties en verkopers, en een rustigere advertentiepagina.',
+    settings: STANDARD,
+  },
+  {
+    id: 'full',
+    title: 'Alles',
+    hint: 'Elke functie aan: ook dagtoppers en verkopers met een eigen website weg, al geziene advertenties vager, een compacte lijst en een waarschuwing bij verkopers zonder reviews.',
+    settings: {
+      ...STANDARD,
+      hideDagtoppers: true,
+      hideWebsiteSellers: true,
+      dimSeenListings: true,
+      compactLayout: true,
+      trustNoReviews: true,
+    },
+  },
+];
+
+/** The preset's settings, keeping the user's own lists unless asked to clear them. */
+export function applyPreset(preset: Preset, current: Settings, clearBlocks: boolean): Settings {
+  return {
+    ...current,
+    ...preset.settings,
+    ...(clearBlocks ? { blockedSellers: [], blockedKeywords: [] } : {}),
+  };
+}
+
+/** The preset these settings match exactly, if any. */
+export function matchingPreset(settings: Settings): Preset | undefined {
+  const features = JSON.stringify(Object.entries(featuresOf(settings)).sort(([a], [b]) => a.localeCompare(b)));
+  return PRESETS.find((p) => JSON.stringify(Object.entries(p.settings).sort(([a], [b]) => a.localeCompare(b))) === features);
+}
+
 // storage.sync follows the user across browsers they are signed in to.
 export async function loadSettings(): Promise<Settings> {
   const stored = await chrome.storage.sync.get(DEFAULT_SETTINGS as unknown as Record<string, unknown>);

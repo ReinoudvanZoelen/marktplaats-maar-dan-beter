@@ -714,6 +714,44 @@ input.months {
   margin: 0;
 }
 
+.presets {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.preset {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  cursor: pointer;
+}
+
+.preset:has(input:checked) {
+  border-color: var(--blue);
+  background: var(--blue-tint);
+}
+
+.preset input {
+  margin: 2px 0 0;
+  accent-color: var(--blue-text);
+}
+
+.preset .text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.preset-current {
+  color: var(--muted);
+  font-weight: 400;
+}
+
 .reset-actions {
   display: flex;
   justify-content: flex-end;

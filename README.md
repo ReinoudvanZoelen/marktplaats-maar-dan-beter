@@ -26,6 +26,7 @@ Extensie voor Chrome, Edge en Firefox (Manifest V3, TypeScript) die de zoekresul
 - de advertentiepagina krijgt een nieuwe indeling: titel met Bewaar en Delen bovenaan, dan de foto's over de volle breedte (zo groot als het scherm toelaat), en daaronder de kenmerken en omschrijving met de prijs en verkoper ernaast
 - één verkopersblok op de advertentiepagina: het grote blok onder de omschrijving verdwijnt, de kaart wordt breder met de woonplaats (en route) erboven en de naam van de verkoper linkt naar diens pagina
 - ook op de advertentiepagina: meteen de hele omschrijving zonder "Lees meer", de plaatsnaam opent de route, waarschuwing bij een nieuw verkopersaccount, en de inlog-pop-up, lege reclamevakken, "Gesponsorde producten", "Bekijk ook deze" (webwinkels) en de populaire zoektermen zijn weg
+- drie voorinstellingen onderaan de instellingen: Licht (alleen topadvertenties, webwinkels en reclame weg), Standaard en Alles. Je geblokkeerde verkopers en woorden blijven daarbij bewaard
 
 ## Ontwikkelen
 

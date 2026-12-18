@@ -231,16 +231,17 @@
     </main>
 
     <footer class="reset">
-      <button type="button" id="reset" class="button subtle">Standaardinstellingen herstellen</button>
+      <button type="button" id="reset" class="button subtle">Voorinstelling kiezen <span id="preset-current" class="preset-current"></span></button>
       <div id="reset-confirm" class="reset-confirm" hidden>
-        <p><strong>Alle instellingen terugzetten?</strong> Je geschiedenis en zelf verborgen advertenties blijven bewaard.</p>
+        <p><strong>Kies een voorinstelling.</strong> Al je instellingen worden vervangen. Je geschiedenis, zelf verborgen advertenties, geblokkeerde verkopers en woorden blijven bewaard.</p>
+        <div id="presets" class="presets" role="radiogroup" aria-label="Voorinstellingen"></div>
         <label class="inline check">
           <input type="checkbox" id="reset-blocks" />
           Ook geblokkeerde verkopers en woorden wissen
         </label>
         <div class="reset-actions">
           <button type="button" id="reset-cancel" class="button plain">Annuleren</button>
-          <button type="button" id="reset-yes" class="button danger">Terugzetten</button>
+          <button type="button" id="reset-yes" class="button danger">Toepassen</button>
         </div>
       </div>
     </footer>
