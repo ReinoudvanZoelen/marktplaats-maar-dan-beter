@@ -6,6 +6,7 @@ import {
   applyGalleryLayout,
   fillThumbnails,
   linkSellerName,
+  renderPlaceTitle,
   sellerPageUrl,
   bidCountText,
   earlierText,
@@ -234,21 +235,19 @@ describe('fillThumbnails', () => {
 });
 
 describe('one seller block', () => {
-  it('shows the town in the panel, as a route link', () => {
+  it('puts a Plaats heading above the map, with a route link', () => {
     const doc = dom('listing-loopband.html');
-    const p = page('listing-loopband.html');
     const openRoute = vi.fn(() => true);
-    renderItemPanel(doc, { page: p, now: NOW, hiddenReason: null, undoable: false, warnings: [], showPlace: true }, { blockSeller: vi.fn(), hideListing: vi.fn(), undo: vi.fn(), openRoute });
-    const town = doc.querySelector<HTMLElement>('.mpf-item-panel .mpf-city')!;
-    expect(town.textContent).toBe(p.place);
-    town.click();
-    expect(openRoute).toHaveBeenCalledWith(p.place);
-  });
-
-  it('leaves the town out by default', () => {
-    const doc = dom('listing-loopband.html');
-    renderItemPanel(doc, { page: page('listing-loopband.html'), now: NOW, hiddenReason: null, undoable: false, warnings: [] }, { blockSeller: vi.fn(), hideListing: vi.fn(), undo: vi.fn() });
-    expect(doc.querySelector('.mpf-item-panel .mpf-city')).toBeNull();
+    renderPlaceTitle(doc, 'Veldhoven, Nederland', true, openRoute);
+    renderPlaceTitle(doc, 'Veldhoven, Nederland', true, openRoute);
+    const titles = doc.querySelectorAll('.mpf-place-title');
+    expect(titles).toHaveLength(1);
+    expect(titles[0].textContent).toBe('Plaats: Veldhoven, Nederland');
+    expect(titles[0].nextElementSibling!.className).toContain('SellerLocationSection-module-locationMap');
+    doc.querySelector<HTMLElement>('.mpf-place-title .mpf-city')!.click();
+    expect(openRoute).toHaveBeenCalledWith('Veldhoven, Nederland');
+    renderPlaceTitle(doc, 'Veldhoven, Nederland', false, openRoute);
+    expect(doc.querySelector('.mpf-place-title')).toBeNull();
   });
 
   it('builds the seller page address', () => {

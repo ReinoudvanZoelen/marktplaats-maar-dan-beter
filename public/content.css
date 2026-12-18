@@ -570,8 +570,8 @@ article > .mpf-group {
   }
 }
 
-/* One seller block: the small one on the right. The map stays, without the town line
-   (the town moves into our panel). */
+/* One seller block: the small one on the right. The map stays, under our own
+   "Plaats: town" heading instead of the site's town line beside it. */
 .mpf-tidy-seller #seller-info-expanded-root,
 .mpf-tidy-seller [class*="SellerLocationSection-module-locationInfo"] {
   display: none !important;
@@ -582,6 +582,22 @@ article > .mpf-group {
   max-width: none !important;
   flex: 1 1 100% !important;
   margin-left: 0 !important;
+}
+
+.mpf-tidy-seller [class*="SellerLocationSection-module-root"] {
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+
+.mpf-place-title {
+  flex: 0 0 100%;
+  margin: 0;
+}
+
+/* Like the description text below "Beschrijving". */
+.mpf-place-town {
+  font-size: 16px;
+  font-weight: 400;
 }
 
 /* Panel on a listing's own page ---------------------------------------------------- */

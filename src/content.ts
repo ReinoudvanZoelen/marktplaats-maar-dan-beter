@@ -5,7 +5,7 @@ import { categoryCss, labelCategoryMenus } from './categories';
 import { handleClick } from './click-handler';
 import { HiddenListings } from './hidden-listings';
 import { ListingHistory, type SeenEntry } from './history';
-import { applyGalleryLayout, asListing, earlierText, fillThumbnails, type ItemPage, linkSellerName, markItemCity, readItemPage as parseItemPage, renderItemPanel } from './item-page';
+import { applyGalleryLayout, asListing, earlierText, fillThumbnails, type ItemPage, linkSellerName, markItemCity, renderPlaceTitle, readItemPage as parseItemPage, renderItemPanel } from './item-page';
 import { configListing, ListingDetailsStore } from './listing-details';
 import { reasonToHide, runListingPass, type PassState } from './listing-pass';
 import { extractListingData, listingFromJson, readListing, type ListingData } from './listings';
@@ -116,6 +116,7 @@ function processItemPage(page: ItemPage) {
   applyGalleryLayout(document, settings.enabled && settings.largePhotos);
   if (settings.enabled && settings.largePhotos) fillThumbnails(document, page.images);
   linkSellerName(document, page, settings.enabled && settings.tidySeller);
+  renderPlaceTitle(document, page.place, settings.enabled && settings.tidySeller, openRoute);
   if (history.ready && !itemRecorded) {
     itemEarlier = history.peek(page.itemId);
     history.see(page.itemId, page.priceCents);
@@ -147,7 +148,6 @@ function processItemPage(page: ItemPage) {
       undoable,
       warnings,
       earlier: showHistory && history.ready ? earlierText(itemEarlier, history.visit, page.priceCents) : undefined,
-      showPlace: settings.tidySeller,
     },
     itemActions(page),
   );
@@ -168,7 +168,6 @@ const itemActions = (page: ItemPage) => ({
     void saveSettings({ blockedSellers });
   },
   hideListing: () => void hiddenListings.add(page.itemId, page.title),
-  openRoute,
   undo: () => {
     if (hiddenListings.has(page.itemId)) void hiddenListings.remove(page.itemId);
     const index = blockedIndex(page);

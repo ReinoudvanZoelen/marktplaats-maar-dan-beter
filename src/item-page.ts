@@ -202,16 +202,12 @@ export interface PanelState {
   /** Trust warnings about the seller, e.g. "account van 3 maanden". */
   warnings: string[];
   earlier?: string;
-  /** Show the seller's town, when the site's own line about it is hidden. */
-  showPlace?: boolean;
 }
 
 export interface PanelActions {
   blockSeller(): void;
   hideListing(): void;
   undo(): void;
-  /** Opens the route to a town; false when routes are off. */
-  openRoute?(place: string): boolean;
 }
 
 /** Below the title and price, in the column on the right. */
@@ -249,7 +245,6 @@ export function renderItemPanel(doc: Document, state: PanelState | null, actions
     shipping: shippingText(page),
     popularity: popularityText(page, now),
     earlier: state.earlier,
-    place: state.showPlace ? page.place : undefined,
     warnings: state.warnings,
     hidden: state.hiddenReason,
     undoable: state.undoable,
@@ -282,11 +277,6 @@ export function renderItemPanel(doc: Document, state: PanelState | null, actions
   }
   if (lines.minimum) facts.append(...row(doc, 'Bieden vanaf', lines.minimum));
   if (lines.shipping) facts.append(...row(doc, 'Levering', lines.shipping));
-  if (lines.place) {
-    const town = Object.assign(doc.createElement('span'), { className: 'mpf-city', textContent: lines.place, title: `Route naar ${lines.place} in Google Maps` });
-    town.addEventListener('click', () => actions.openRoute?.(town.textContent!));
-    facts.append(...row(doc, 'Plaats', town));
-  }
   if (lines.popularity) facts.append(...row(doc, 'Interesse', lines.popularity));
   if (lines.earlier) facts.append(...row(doc, 'Eerder gezien', lines.earlier));
   if (lines.warnings.length) facts.append(...row(doc, 'Let op', `⚠ ${lines.warnings.join(', ')}`, 'mpf-item-warn'));
@@ -425,4 +415,29 @@ export function linkSellerName(doc: Document, page: Pick<ItemPage, 'sellerId' | 
       delete link.dataset.mpfHref;
     }
   }
+}
+
+/**
+ * "Plaats: town" above the map, styled like the site's "Beschrijving" heading. Stands in
+ * for the site's own town line, which sits beside the map and squeezes it.
+ */
+export function renderPlaceTitle(doc: Document, place: string | undefined, on: boolean, onClick: (place: string) => boolean) {
+  const map = doc.querySelector('[class*="SellerLocationSection-module-locationMap"]');
+  let title = doc.querySelector<HTMLElement>('.mpf-place-title');
+  if (!on || !place || !map) {
+    title?.remove();
+    return;
+  }
+  if (title?.dataset.mpfPlace === place && title.nextElementSibling === map) return;
+  title?.remove();
+  title = Object.assign(doc.createElement('h2'), { className: 'Description-module-title mpf-place-title' });
+  title.dataset.mpfPlace = place;
+  const town = Object.assign(doc.createElement('span'), {
+    className: 'mpf-city mpf-place-town hz-Text hz-Text--bodyBase',
+    textContent: place,
+    title: `Route naar ${place} in Google Maps`,
+  });
+  town.addEventListener('click', () => onClick(place));
+  title.append('Plaats: ', town);
+  map.before(title);
 }
