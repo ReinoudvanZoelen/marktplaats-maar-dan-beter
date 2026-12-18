@@ -232,6 +232,22 @@ li:hover .mpf-hide-btn {
   display: none !important;
 }
 
+/* The filters stay in view while the list grows: below the site's sticky header (144px),
+   scrolling on their own when taller than the window. Wide screens only: on phones the
+   filters open in a panel of their own. */
+@media (min-width: 1024px) {
+  .mpf-infinite .hz-Filters {
+    position: sticky;
+    top: 152px;
+    max-height: calc(100vh - 160px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    /* Room for the scrollbar, so it doesn't cover the counts. */
+    padding-right: 8px;
+  }
+}
+
 li.mpf-page-marker {
   display: flex;
   align-items: center;
